@@ -1,0 +1,148 @@
+[% USE raw %]
+[% USE Koha %]
+[% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
+
+[%# A field is editable on the all-libraries page, or on a library page when its Customize box is ticked. %]
+[% BLOCK field_state %][% IF library && !custom.exists(s.key) %]disabled[% END %][% END %]
+
+<div id="celebrian-config">
+    <h1>Celebrían</h1>
+
+    [% IF saved %]
+        <div class="alert alert-info">[% saved | html %]</div>
+    [% END %]
+
+    <form method="get" action="/cgi-bin/koha/plugins/run.pl" class="cel-library-picker">
+        <input type="hidden" name="class" value="[% CLASS | html %]" />
+        <input type="hidden" name="method" value="configure" />
+        <label for="cel-library">Editing settings for</label>
+        <select id="cel-library" name="library" onchange="this.form.submit()">
+            <option value="">All libraries</option>
+            [% FOREACH lib IN libraries %]
+                <option value="[% lib.code | html %]" [% IF lib.code == library %]selected[% END %]>
+                    [% lib.name | html %][% IF lib.customized %] (customized)[% END %]
+                </option>
+            [% END %]
+        </select>
+        <noscript><input type="submit" class="btn btn-default" value="Go" /></noscript>
+    </form>
+
+    [% IF library %]
+        <p class="hint">
+            Tick <strong>Customize</strong> on any setting this library should change.
+            Everything left unticked follows the all-libraries settings, including future changes to them.
+        </p>
+    [% END %]
+
+    <form method="post" action="/cgi-bin/koha/plugins/run.pl">
+        [% INCLUDE 'csrf-token.inc' %]
+        <input type="hidden" name="class" value="[% CLASS | html %]" />
+        <input type="hidden" name="method" value="configure" />
+        <input type="hidden" name="library" value="[% library | html %]" />
+        <input type="hidden" name="op" value="cud-save" />
+
+        [% FOREACH section IN layout %]
+            [% IF section.collapsed %]<details class="cel-section">[% ELSE %]<div class="cel-section">[% END %]
+            [% IF section.collapsed %]<summary><h2>[% section.label | html %]</h2></summary>[% ELSE %]<h2>[% section.label | html %]</h2>[% END %]
+            [% IF section.intro && !library %]<p class="hint">[% section.intro | html %]</p>[% END %]
+
+            [% FOREACH group IN section.groups %]
+                <fieldset class="rows">
+                    [% IF group.label %]<legend>[% group.label | html %]</legend>[% END %]
+                    <ol>
+                    [% FOREACH s IN group.settings %]
+                        [% NEXT IF library && s.global %]
+                        [% SET val = values.${s.key} %]
+                        <li>
+                        <label for="[% s.key | html %]">[% s.label | html %]</label>
+
+                        [% IF library %]
+                            <label class="cel-customize-label">
+                                <input type="checkbox" class="cel-customize" name="[% s.key | html %]_customize" value="1" [% IF custom.exists(s.key) %]checked[% END %] />
+                                Customize
+                            </label>
+                        [% END %]
+
+                        [% IF s.type == 'boolean' %]
+                            <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF val %]checked[% END %] />
+
+                        [% ELSIF s.type == 'color' && s.inherits && !library %]
+                            <input type="checkbox" class="cel-override" id="[% s.key | html %]_override" name="[% s.key | html %]_override" value="1" [% IF val %]checked[% END %] />
+                            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" [% UNLESS val %]disabled[% END %] />
+                            <span class="hint cel-inherit" [% IF val %]hidden[% END %]>Uses [% s.inherits_label | html %]</span>
+
+                        [% ELSIF s.type == 'color' %]
+                            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" [% PROCESS field_state %] />
+
+                        [% ELSIF s.type == 'number' %]
+                            <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]"
+                                   min="[% s.min | html %]" max="[% s.max | html %]" step="1" [% PROCESS field_state %] /> [% s.unit | html %]
+
+                        [% ELSIF s.type == 'select' %]
+                            <select id="[% s.key | html %]" name="[% s.key | html %]" [% PROCESS field_state %]>
+                            [% FOREACH opt IN s.options %]
+                                <option value="[% opt.0 | html %]" [% IF opt.0 == val %]selected[% END %]>[% opt.1 | html %]</option>
+                            [% END %]
+                            </select>
+
+                        [% ELSE %]
+                            <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]" size="50" [% PROCESS field_state %] />
+                        [% END %]
+                        [% IF s.hint %]<div class="hint">[% s.hint | html %]</div>[% END %]
+                        </li>
+                    [% END %]
+                    </ol>
+                </fieldset>
+            [% END %]
+            [% IF section.collapsed %]</details>[% ELSE %]</div>[% END %]
+        [% END %]
+
+        <fieldset class="action">
+            <input type="submit" class="btn btn-primary" value="Save" />
+        </fieldset>
+    </form>
+
+    [% IF library && custom.size %]
+        <form method="post" action="/cgi-bin/koha/plugins/run.pl" class="cel-reset">
+            [% INCLUDE 'csrf-token.inc' %]
+            <input type="hidden" name="class" value="[% CLASS | html %]" />
+            <input type="hidden" name="method" value="configure" />
+            <input type="hidden" name="library" value="[% library | html %]" />
+            <input type="hidden" name="op" value="cud-reset-library" />
+            <button type="submit" class="btn btn-default"
+                    onclick="return confirm('Remove all customizations for this library?')">
+                Remove this library's customizations
+            </button>
+        </form>
+    [% END %]
+</div>
+
+<style>
+    #celebrian-config .cel-section { margin-bottom: 1.5rem; }
+    #celebrian-config summary { cursor: pointer; }
+    #celebrian-config summary h2 { display: inline; }
+    #celebrian-config .cel-library-picker { margin: 1rem 0; }
+    #celebrian-config .cel-library-picker label { font-weight: bold; margin-right: .5em; }
+    #celebrian-config .cel-customize-label { float: none; width: auto; margin-right: 1em; font-weight: normal; }
+    #celebrian-config .cel-reset { margin-top: 1rem; }
+</style>
+<script>
+    // All-libraries page: override boxes switch a color between inherited and set.
+    document.querySelectorAll('#celebrian-config .cel-override').forEach(function (box) {
+        box.addEventListener('change', function () {
+            var li = box.closest('li');
+            li.querySelector('input[type=color]').disabled = !box.checked;
+            li.querySelector('.cel-inherit').hidden = box.checked;
+        });
+    });
+    // Library page: Customize boxes switch a field on and off.
+    document.querySelectorAll('#celebrian-config .cel-customize').forEach(function (box) {
+        box.addEventListener('change', function () {
+            box.closest('li').querySelectorAll('input:not(.cel-customize), select').forEach(function (el) {
+                el.disabled = !box.checked;
+            });
+        });
+    });
+</script>
+
+[% END %]

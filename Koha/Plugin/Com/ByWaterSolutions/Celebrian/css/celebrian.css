@@ -1,0 +1,158 @@
+:root {
+    --cel-primary-strong: color-mix(in srgb, var(--cel-primary) 82%, black);
+    --cel-primary-soft:   color-mix(in srgb, var(--cel-primary) 10%, var(--cel-bg));
+    --cel-accent-strong:  color-mix(in srgb, var(--cel-accent) 82%, black);
+    --cel-link-hover:     color-mix(in srgb, var(--cel-link) 75%, black);
+    --cel-focus-ring:     0 0 0 .2rem color-mix(in srgb, var(--cel-primary) 35%, transparent);
+    --cel-border:         color-mix(in srgb, var(--cel-text) 15%, var(--cel-bg));
+
+    /* Bootstrap 5.3 reads these, so most components follow automatically. */
+    --bs-body-color:          var(--cel-text);
+    --bs-body-bg:             var(--cel-bg);
+    --bs-body-font-family:    var(--cel-font-body);
+    --bs-heading-color:       var(--cel-text);
+    --bs-border-color:        var(--cel-border);
+    --bs-border-radius:       var(--cel-radius);
+    --bs-border-radius-sm:    calc(var(--cel-radius) * .75);
+    --bs-border-radius-lg:    calc(var(--cel-radius) * 1.5);
+    --bs-border-radius-pill:  50rem;
+}
+
+html {
+    font-size: var(--cel-text-size);
+}
+
+body,
+.fonts-loaded body,
+.fonts-loaded button,
+.fonts-loaded input,
+.fonts-loaded select,
+.fonts-loaded textarea {
+    font-family: var(--cel-font-body);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--cel-font-heading);
+}
+
+a {
+    color: var(--cel-link);
+}
+
+a:hover,
+a:focus {
+    color: var(--cel-link-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--cel-primary);
+    outline-offset: 2px;
+}
+
+#header-region {
+    background-color: var(--cel-header-bg);
+    color: var(--cel-header-text);
+}
+
+#header-region > .navbar .navbar-brand,
+#header-region > .navbar .navbar-nav > .nav-item > .nav-link,
+#header-region > .navbar .fa-icon-black {
+    color: var(--cel-header-text);
+}
+
+#header-region > .navbar .navbar-nav > .nav-item > .nav-link:hover,
+#header-region > .navbar .navbar-nav > .nav-item > .nav-link:focus {
+    color: var(--cel-header-text);
+    text-decoration: underline;
+}
+
+#header-region .divider-vertical {
+    border-color: color-mix(in srgb, var(--cel-header-text) 25%, transparent);
+}
+
+/* Dropdown menus keep normal page colors. */
+.dropdown-menu > li > a:hover,
+.dropdown-menu > li > a:focus,
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: var(--cel-primary-soft) none;
+    color: var(--cel-text);
+}
+
+#opac-main-search {
+    background: var(--cel-primary-soft);
+    border-radius: var(--cel-radius);
+}
+
+#opac-main-search label {
+    color: var(--cel-text);
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cel-primary);
+    box-shadow: var(--cel-focus-ring);
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+    background-color: var(--cel-primary);
+    border-color: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:not(:disabled, .disabled).active,
+.btn-primary:not(:disabled, .disabled):active,
+.btn-primary:not(:disabled, .disabled):focus,
+.btn-primary:not(:disabled, .disabled).focus,
+.show > .btn-primary.dropdown-toggle {
+    background-color: var(--cel-primary-strong);
+    border-color: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+    box-shadow: none;
+}
+
+.btn-primary:focus-visible,
+.btn-primary:not(:disabled, .disabled):active:focus,
+.show > .btn-primary.dropdown-toggle:focus {
+    box-shadow: var(--cel-focus-ring);
+}
+
+.btn-primary.disabled,
+.btn-primary:disabled,
+.btn-primary.disabled:hover,
+.btn-primary:disabled:hover {
+    background-color: color-mix(in srgb, var(--cel-primary) 55%, var(--cel-bg));
+    border-color: transparent;
+    color: var(--cel-on-primary);
+    box-shadow: none;
+}
+
+#basketcount span {
+    background-color: var(--cel-accent);
+    color: var(--cel-on-accent);
+}
+
+.breadcrumb a {
+    color: var(--cel-link);
+}
+
+#changelanguage,
+#changelanguage.bg-light {
+    background-color: var(--cel-footer-bg) !important;
+    border-top-color: var(--cel-border);
+    color: var(--cel-footer-text);
+}
+
+#changelanguage .nav-link,
+#changelanguage a {
+    color: var(--cel-footer-text);
+}

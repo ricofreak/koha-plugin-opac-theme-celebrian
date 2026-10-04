@@ -1,0 +1,270 @@
+/*
+Name: Lane Memorial
+Description: Theme based on a design used initially at Lane Memorial Public Libary
+*/
+
+/* Theme fonts. Used when a library leaves Font / Heading font on "Theme's font". */
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;700&family=Merriweather&display=swap");
+
+:where(:root) {
+    --cel-theme-font-body: "Merriweather", Georgia, serif;
+    --cel-theme-font-heading: "League Spartan", system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   Rules for every theme:
+   - No colors of its own: only --cel-* tokens (or color-mix of them), so
+     the library's color settings always apply.
+   - No !important, so OPACUserCSS can still override anything.
+   - Only Koha's own markup; nothing that depends on one library's custom
+     HTML in OpacCredits, OpacMainUserBlock, etc.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Type
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6,
+legend,
+.btn {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+h1, h2, h3, h4, h5, h6,
+legend {
+    color: var(--cel-primary);
+}
+
+h1 {
+    padding-top: 15px;
+}
+
+a.title,
+.title {
+    color: var(--cel-primary);
+    text-transform: none;
+}
+
+#cart-list-nav,
+#members {
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Page background: one soft circle in the top corner, from the primary color
+   -------------------------------------------------------------------------- */
+.main {
+    background-image: radial-gradient(
+        circle at calc(100% + 120px) -120px,
+        color-mix(in srgb, var(--cel-primary) 22%, transparent) 0 370px,
+        transparent 371px
+    );
+    background-repeat: no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+#header-region .navbar {
+    border-bottom: 5px solid var(--cel-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Search band and the "more searches" bar under it
+   -------------------------------------------------------------------------- */
+#opac-main-search {
+    background: var(--cel-accent);
+    border-radius: 0;
+    margin-top: 0;
+}
+
+#opac-main-search label {
+    color: var(--cel-on-accent);
+    text-transform: uppercase;
+}
+
+#moresearches {
+    background: var(--cel-primary);
+    margin: 0;
+    padding: 0;
+}
+
+#moresearches li {
+    border-left: 1px solid color-mix(in srgb, var(--cel-on-primary) 25%, transparent);
+    padding: 1rem;
+}
+
+#moresearches li::after {
+    content: "";
+}
+
+#moresearches li a {
+    color: var(--cel-on-primary);
+    font-family: var(--cel-font-heading);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#moresearches li a:hover {
+    text-decoration: underline;
+}
+
+/* Home page doesn't need a breadcrumb */
+#opac-main .breadcrumb {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Search results
+   -------------------------------------------------------------------------- */
+.coverimages img {
+    height: 200px;
+    object-fit: contain;
+    width: 135px;
+}
+
+.results_summary,
+.results_summary .label {
+    font-size: 100%;
+}
+
+.availability .label {
+    display: block;
+    font-weight: bold;
+}
+
+/* Hold / list / cart links under each result become solid buttons */
+.actions-menu .actions a.btn {
+    background: var(--cel-primary);
+    border: 1px solid var(--cel-primary);
+    border-radius: 0;
+    color: var(--cel-on-primary);
+    margin: 0 .5rem .25rem 0;
+    padding: .25rem 1.5rem;
+    text-transform: uppercase;
+    transition: background-color .3s;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: var(--cel-accent);
+    border-color: var(--cel-accent);
+    color: var(--cel-on-accent);
+}
+
+.actions-menu .actions a.btn .fa {
+    color: inherit;
+}
+
+/* Facets */
+#search-facets .menu-collapse-toggle {
+    background: var(--cel-primary);
+    color: var(--cel-on-primary);
+    text-transform: uppercase;
+}
+
+#search-facets h3 {
+    background: color-mix(in srgb, var(--cel-text) 8%, var(--cel-bg));
+    color: var(--cel-text);
+    font-size: 1em;
+    padding: 5px;
+    text-transform: uppercase;
+}
+
+#search-facets h2 {
+    margin-bottom: 0;
+}
+
+#search-facets .menu-collapse {
+    padding: 0;
+}
+
+#search-facets a {
+    text-decoration: none;
+}
+
+/* Hide the "no image" placeholder and RSS links */
+.no-image,
+.rsssearchlink {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Record detail: underlined tabs instead of boxed ones
+   -------------------------------------------------------------------------- */
+#bibliodescriptions .nav-tabs {
+    border-bottom: none;
+}
+
+#bibliodescriptions .nav-tabs .nav-link {
+    background: none;
+    border: none;
+    border-bottom: 4px solid color-mix(in srgb, var(--cel-text) 30%, var(--cel-bg));
+    color: color-mix(in srgb, var(--cel-text) 55%, var(--cel-bg));
+    font-family: var(--cel-font-heading);
+    font-weight: 700;
+    margin-right: 1rem;
+    padding: 5px 5px 8px;
+    text-transform: uppercase;
+}
+
+#bibliodescriptions .nav-tabs .nav-link:hover,
+#bibliodescriptions .nav-tabs .nav-link.active {
+    border-bottom-color: var(--cel-primary);
+    color: var(--cel-primary);
+}
+
+#marcnotes > p {
+    margin-bottom: 2rem;
+}
+
+/* --------------------------------------------------------------------------
+   Home page tabs (any Bootstrap tabs a library puts in OpacMainUserBlock)
+   -------------------------------------------------------------------------- */
+#OpacMainUserBlock .nav-tabs {
+    border: none;
+    justify-content: center;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-item {
+    margin-top: 5px;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link {
+    background: none;
+    border: 1px solid var(--cel-accent);
+    border-radius: 0;
+    color: var(--cel-accent);
+    margin: 0 1em 0 0;
+    text-transform: uppercase;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link.active {
+    background: var(--cel-primary);
+    border-color: var(--cel-primary);
+    color: var(--cel-on-primary);
+    font-weight: 700;
+    padding-left: 2em;
+    padding-right: 2em;
+}
+
+/* --------------------------------------------------------------------------
+   Small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 991px) {
+    #moresearches li {
+        padding: .5rem 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    #OpacMainUserBlock .nav-tabs .nav-item {
+        width: 100%;
+    }
+}
+
+@media (max-width: 610px) {
+    .bibliocol {
+        display: block;
+    }
+}
