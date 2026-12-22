@@ -202,6 +202,10 @@ sub configure {
         $saved = 'reset';
     }
 
+    # "Save & Exit" goes back to the plugins page; "Save & continue" stays here
+    return $self->go_home
+        if $op eq 'cud-save' && ( $cgi->param('after') // '' ) eq 'exit';
+
     my $overrides = $self->branch_overrides;
     my @libraries = map {
         {

@@ -170,7 +170,7 @@
         </div>
     [% END %]
 
-    <form method="post" action="/cgi-bin/koha/plugins/run.pl">
+    <form method="post" action="/cgi-bin/koha/plugins/run.pl" id="cel-settings-form">
         [% INCLUDE 'csrf-token.inc' %]
         <input type="hidden" name="class" value="[% CLASS | html %]" />
         <input type="hidden" name="method" value="configure" />
@@ -243,7 +243,8 @@
         </div>
 
         <fieldset class="action">
-            <input type="submit" class="btn btn-primary" value="Save" />
+            <button type="submit" class="btn btn-primary" name="after" value="exit">Save & Exit</button>
+            <button type="submit" class="btn btn-default" name="after" value="continue">Save & continue</button>
         </fieldset>
     </form>
 
@@ -317,6 +318,20 @@
         });
     });
 
+    // Save and exit or Save and continue logic
+    var settingsForm = document.getElementById('cel-settings-form');
+    document.querySelectorAll('#cel-tabs [data-bs-toggle=tab]').forEach(function (link) {
+        link.addEventListener('shown.bs.tab', function () {
+            settingsForm.setAttribute('action', settingsForm.getAttribute('action').split('#')[0] + link.getAttribute('href'));
+        });
+    });
+    // Koha loads Bootstrap after this script, so wait for the page before switching tabs
+    document.addEventListener('DOMContentLoaded', function () {
+        var openTab = location.hash && document.querySelector('#cel-tabs [href="' + location.hash + '"]');
+        if (openTab) {
+            openTab.click();
+        }
+    });
 </script>
 
 [% END %]
