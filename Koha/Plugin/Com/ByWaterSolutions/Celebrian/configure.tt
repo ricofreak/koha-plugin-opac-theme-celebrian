@@ -2,14 +2,126 @@
 [% USE Koha %]
 [% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
 
-[%# A field is editable on the all-libraries page, or on a library page when its Customize box is ticked. %]
-[% BLOCK field_state %][% IF library && !custom.exists(s.key) %]disabled[% END %][% END %]
+[%# ------------------------------------------------------------------
+    Every piece of text on this page lives in this template, so it can be
+    translated. The Perl only passes ids and keys.
+    ------------------------------------------------------------------ %]
+
+[%# Tab names %]
+[% BLOCK tab_label %][% SWITCH id %]
+    [%- CASE 'global' -%]Global
+    [%- CASE 'navbar' -%]Top navigation bar
+    [%- CASE 'search' -%]Main search bar
+    [%- CASE 'moresearch' -%]More searches
+    [%- CASE 'login' -%]Login box
+    [%- CASE 'breadcrumb' -%]Breadcrumbs
+    [%- CASE 'results' -%]Search results
+    [%- CASE 'online' -%]Online resources
+    [%- CASE 'advsearch' -%]Advanced search
+    [%- CASE 'footer' -%]Footer
+[%- END %][% END %]
+
+[%# Headings within a tab %]
+[% BLOCK group_label %][% SWITCH id %]
+    [%- CASE 'celebrian' -%]Celebrían
+    [%- CASE 'logo' -%]Logo
+    [%- CASE 'colors' -%]General color options
+    [%- CASE 'typography' -%]Typography
+    [%- CASE 'general' -%]General options
+    [%- CASE 'navbar' -%]Top navigation bar
+    [%- CASE 'footer' -%]Footer
+[%- END %][% END %]
+
+[%# Setting names, by key; also the "Use ..." text for colors that inherit %]
+[% BLOCK setting_label %][% SWITCH id %]
+    [%- CASE 'theme_enabled' -%]Enable Celebrían on the OPAC
+    [%- CASE 'components_enabled' -%]Enable components (carousels)
+    [%- CASE 'layout_theme' -%]Theme
+    [%- CASE 'logo_url' -%]Logo URL
+    [%- CASE 'logo_height' -%]Logo height
+    [%- CASE 'logo_width' -%]Logo width
+    [%- CASE 'color_primary' -%]Primary color
+    [%- CASE 'color_accent' -%]Accent color
+    [%- CASE 'font_body' -%]Font
+    [%- CASE 'color_text' -%]Text color
+    [%- CASE 'color_background' -%]Page background
+    [%- CASE 'color_link' -%]Link color
+    [%- CASE 'font_heading' -%]Heading font
+    [%- CASE 'text_size' -%]Text size
+    [%- CASE 'radius' -%]Corner radius
+    [%- CASE 'header_bg' -%]Header background
+    [%- CASE 'header_text' -%]Header text
+    [%- CASE 'footer_bg' -%]Footer background
+    [%- CASE 'footer_text' -%]Footer text
+    [%- CASE 'on_accent' -%]automatic color (readable on Accent color)
+    [%- CASE 'on_primary' -%]automatic color (readable on Primary color)
+[%- END %][% END %]
+
+[%# Help text under a setting, by key %]
+[% BLOCK setting_hint %][% SWITCH id %]
+    [%- CASE 'components_enabled' -%]Works even when Celebrían is off on the OPAC.
+    [%- CASE 'layout_theme' -%]Layout and type style. Colors always come from the color settings.
+    [%- CASE 'logo_url' -%]Replaces the Koha logo in the header. Leave blank to keep it.
+    [%- CASE 'text_size' -%]Relative to the reader's own browser setting, so their preference still counts.
+[%- END %][% END %]
+
+[%# Choices in a dropdown. Theme names come from each theme file's "Name:" header. %]
+[% BLOCK option_label %][% SWITCH id %]
+    [%- CASE 'none' -%]No theme
+    [%- CASE 'theme' -%]Use the theme's font
+    [%- CASE 'system' -%]System sans-serif
+    [%- CASE 'serif' -%]Serif
+    [%- CASE 'humanist' -%]Humanist sans-serif
+    [%- CASE 'mono' -%]Monospace
+    [%- CASE -%][% name | html %]
+[%- END %][% END %]
+
+[%# A setting's value as text, e.g. on a library's page: "Same as all libraries: 50 px" %]
+[% BLOCK show_value %]
+    [%- IF s.type == 'color' -%]
+        <span class="cel-swatch" data-color="[% v | html %]"></span> [% v | html %]
+    [%- ELSIF s.type == 'boolean' -%]
+        [% v ? 'On' : 'Off' %]
+    [%- ELSIF s.type == 'select' -%]
+        [% FOREACH opt IN s.options %][% IF opt.0 == v %][% INCLUDE option_label id = opt.0, name = opt.1 %][% END %][% END %]
+    [%- ELSIF s.type == 'number' -%]
+        [% v | html %] [% s.unit | html %]
+    [%- ELSE -%]
+        [% v ? v : '(none)' | html %]
+    [%- END -%]
+[% END %]
+
+[%# The input for a setting %]
+[% BLOCK control %]
+    [% IF s.type == 'boolean' %]
+        <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF val %]checked[% END %] />
+    [% ELSIF s.type == 'color' %]
+        <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" />
+    [% ELSIF s.type == 'number' %]
+        <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]"
+               min="[% s.min | html %]" max="[% s.max | html %]" step="1" /> [% s.unit | html %]
+    [% ELSIF s.type == 'select' %]
+        <select id="[% s.key | html %]" name="[% s.key | html %]">
+        [% FOREACH opt IN s.options %]
+            <option value="[% opt.0 | html %]" [% IF opt.0 == val %]selected[% END %]>[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
+        [% END %]
+        </select>
+    [% ELSE %]
+        <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]" size="50" />
+    [% END %]
+[% END %]
 
 <div id="celebrian-config">
     <h1>Celebrían</h1>
 
     [% IF saved %]
-        <div class="alert alert-info">[% saved | html %]</div>
+        <div class="alert alert-info">
+        [% SWITCH saved %]
+            [% CASE 'all' %]Settings saved for all libraries.
+            [% CASE 'library' %]Settings saved for this library.
+            [% CASE 'reset' %]This library now uses the all-libraries settings.
+        [% END %]
+        </div>
     [% END %]
 
     <form method="get" action="/cgi-bin/koha/plugins/run.pl" class="cel-library-picker">
@@ -28,10 +140,34 @@
     </form>
 
     [% IF library %]
-        <p class="hint">
-            Tick <strong>Customize</strong> on any setting this library should change.
-            Everything left unticked follows the all-libraries settings, including future changes to them.
-        </p>
+        [% FOREACH lib IN libraries %][% IF lib.code == library %][% SET library_name = lib.name %][% END %][% END %]
+        <div class="alert alert-warning cel-library-banner">
+            <p>
+                You are editing <strong>[% library_name | html %]</strong> only.
+                [% IF custom.size %]
+                    [% custom.size | html %] setting[% IF custom.size != 1 %]s are[% ELSE %] is[% END %] customized for this library.
+                [% ELSE %]
+                    Nothing is customized yet: this library uses the all-libraries settings.
+                [% END %]
+            </p>
+            <p>
+                Choose <strong>Customize for this library</strong> on any setting it should change.
+                Settings left on <strong>Same as all libraries</strong> keep following the all-libraries
+                settings, including future changes to them.
+            </p>
+            <a class="btn btn-default btn-sm" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure">Back to all libraries</a>
+            [% IF custom.size %]
+                <form method="post" action="/cgi-bin/koha/plugins/run.pl" class="cel-reset">
+                    [% INCLUDE 'csrf-token.inc' %]
+                    <input type="hidden" name="class" value="[% CLASS | html %]" />
+                    <input type="hidden" name="method" value="configure" />
+                    <input type="hidden" name="library" value="[% library | html %]" />
+                    <input type="hidden" name="op" value="cud-reset-library" />
+                    <button type="submit" class="btn btn-default btn-sm">Remove this library's customizations</button>
+                    <span class="cel-reset-confirm" hidden>Remove all customizations for this library?</span>
+                </form>
+            [% END %]
+        </div>
     [% END %]
 
     <form method="post" action="/cgi-bin/koha/plugins/run.pl">
@@ -47,7 +183,7 @@
             <li class="nav-item" role="presentation">
                 <a class="nav-link[% IF loop.first %] active[% END %]" id="cel-tab-[% tab.id | html %]" data-bs-toggle="tab"
                    href="#cel-pane-[% tab.id | html %]" role="tab" aria-controls="cel-pane-[% tab.id | html %]"
-                   aria-selected="[% loop.first ? 'true' : 'false' %]">[% tab.label | html %]</a>
+                   aria-selected="[% loop.first ? 'true' : 'false' %]">[% INCLUDE tab_label id = tab.id %]</a>
             </li>
         [% END %]
         </ul>
@@ -56,50 +192,47 @@
         [% FOREACH tab IN layout %]
             <div class="tab-pane fade[% IF loop.first %] show active[% END %]" id="cel-pane-[% tab.id | html %]"
                  role="tabpanel" aria-labelledby="cel-tab-[% tab.id | html %]">
-            [% IF tab.intro && !library %]<p class="hint">[% tab.intro | html %]</p>[% END %]
+            [% IF tab.has_inherit && tab.id != 'global' && !library %]
+                <p class="hint">These colors follow the Global tab unless you choose "Use a different color".</p>
+            [% END %]
 
             [% FOREACH group IN tab.groups %]
                 <fieldset class="rows">
-                    [% IF group.label %]<legend>[% group.label | html %]</legend>[% END %]
+                    [% IF group.id %]<legend>[% INCLUDE group_label id = group.id %]</legend>[% END %]
                     <ol>
                     [% FOREACH s IN group.settings %]
                         [% SET val = values.${s.key} %]
                         <li>
-                        <label for="[% s.key | html %]">[% s.label | html %]</label>
+                        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]</label>
 
                         [% IF library %]
-                            <label class="cel-customize-label">
-                                <input type="checkbox" class="cel-customize" name="[% s.key | html %]_customize" value="1" [% IF custom.exists(s.key) %]checked[% END %] />
-                                Customize
-                            </label>
-                        [% END %]
+                            [%# Library page: follow all libraries, or set a value just for this library %]
+                            [% SET own = custom.exists(s.key) %]
+                            [% SET v = all_values.${s.key} || all_values.${s.inherits} %]
+                            <div class="cel-choice">
+                                <label><input type="radio" name="[% s.key | html %]_customize" value="" [% UNLESS own %]checked[% END %] />
+                                    Same as all libraries: [% PROCESS show_value %]</label>
+                                <label><input type="radio" name="[% s.key | html %]_customize" value="1" [% IF own %]checked[% END %] />
+                                    Customize for this library</label>
+                                <div class="cel-control" [% UNLESS own %]hidden[% END %]>[% PROCESS control %]</div>
+                            </div>
 
-                        [% IF s.type == 'boolean' %]
-                            <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF val %]checked[% END %] />
-
-                        [% ELSIF s.type == 'color' && s.inherits && !library %]
-                            <input type="checkbox" class="cel-override" id="[% s.key | html %]_override" name="[% s.key | html %]_override" value="1" [% IF val %]checked[% END %] />
-                            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" [% UNLESS val %]disabled[% END %] />
-                            <span class="hint cel-inherit" [% IF val %]hidden[% END %]>Uses [% s.inherits_label | html %]</span>
-
-                        [% ELSIF s.type == 'color' %]
-                            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" [% PROCESS field_state %] />
-
-                        [% ELSIF s.type == 'number' %]
-                            <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]"
-                                   min="[% s.min | html %]" max="[% s.max | html %]" step="1" [% PROCESS field_state %] /> [% s.unit | html %]
-
-                        [% ELSIF s.type == 'select' %]
-                            <select id="[% s.key | html %]" name="[% s.key | html %]" [% PROCESS field_state %]>
-                            [% FOREACH opt IN s.options %]
-                                <option value="[% opt.0 | html %]" [% IF opt.0 == val %]selected[% END %]>[% opt.1 | html %]</option>
-                            [% END %]
-                            </select>
+                        [% ELSIF s.inherits %]
+                            [%# Colors that fall back to another color unless set: one picker showing the
+                                color in use. Picking a color makes it custom; Reset goes back to inheriting. %]
+                            <span class="cel-inherit-row" data-inherit-color="[% values.${s.inherits} | html %]">
+                                <input type="hidden" name="[% s.key | html %]_override" value="[% val ? 1 : '' %]" class="cel-override-flag" />
+                                [% PROCESS control %]
+                                <span class="cel-inherit-note" [% IF val %]hidden[% END %]>Uses [% INCLUDE setting_label id = s.inherits %]</span>
+                                <span class="cel-custom-note" [% UNLESS val %]hidden[% END %]>Custom color ·
+                                    <button type="button" class="btn btn-link btn-sm cel-reset-color">Reset to [% INCLUDE setting_label id = s.inherits %]</button>
+                                </span>
+                            </span>
 
                         [% ELSE %]
-                            <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]" size="50" [% PROCESS field_state %] />
+                            [% PROCESS control %]
                         [% END %]
-                        [% IF s.hint %]<div class="hint">[% s.hint | html %]</div>[% END %]
+                        [% hint = INCLUDE setting_hint id = s.key %][% IF hint %]<div class="hint">[% hint %]</div>[% END %]
                         </li>
                     [% END %]
                     </ol>
@@ -114,26 +247,21 @@
         </fieldset>
     </form>
 
-    [% IF library && custom.size %]
-        <form method="post" action="/cgi-bin/koha/plugins/run.pl" class="cel-reset">
-            [% INCLUDE 'csrf-token.inc' %]
-            <input type="hidden" name="class" value="[% CLASS | html %]" />
-            <input type="hidden" name="method" value="configure" />
-            <input type="hidden" name="library" value="[% library | html %]" />
-            <input type="hidden" name="op" value="cud-reset-library" />
-            <button type="submit" class="btn btn-default">
-                Remove this library's customizations
-            </button>
-        </form>
-    [% END %]
 </div>
 
 <style nonce="[% Koha.CSPNonce | $raw %]">
     #celebrian-config .tab-content { padding-top: 1rem; }
     #celebrian-config .cel-library-picker { margin: 1rem 0; }
     #celebrian-config .cel-library-picker label { font-weight: bold; margin-right: .5em; }
-    #celebrian-config .cel-customize-label { float: none; width: auto; margin-right: 1em; font-weight: normal; }
-    #celebrian-config .cel-reset { margin-top: 1rem; }
+    #celebrian-config .cel-choice { display: inline-block; vertical-align: top; }
+    #celebrian-config .cel-choice label { float: none; width: auto; display: block; text-align: left; font-weight: normal; margin: 0 0 .25em; }
+    #celebrian-config .cel-choice .cel-control { margin: .25em 0 0 1.5em; }
+    #celebrian-config .cel-swatch { display: inline-block; width: 1.1em; height: 1.1em; border: 1px solid #888; border-radius: 3px; vertical-align: -.2em; }
+    #celebrian-config .cel-library-banner p { margin-bottom: .5em; }
+    #celebrian-config .cel-reset { display: inline; margin-left: .5em; }
+    #celebrian-config .cel-inherit-note, #celebrian-config .cel-custom-note { margin-left: .5em; color: #666; }
+    #celebrian-config .cel-reset-color { padding: 0; vertical-align: baseline; }
+    #celebrian-config .cel-inherit-row input[type=color] { vertical-align: middle; }
 </style>
 <script nonce="[% Koha.CSPNonce | $raw %]">
     // Inline event handlers (onchange=, onclick=) can't carry a CSP nonce,
@@ -150,27 +278,45 @@
     var reset = document.querySelector('#celebrian-config .cel-reset');
     if (reset) {
         reset.addEventListener('submit', function (e) {
-            if (!confirm('Remove all customizations for this library?')) {
+            // The question is in the page, not here, so it can be translated
+            if (!confirm(reset.querySelector('.cel-reset-confirm').textContent)) {
                 e.preventDefault();
             }
         });
     }
-    // All-libraries page: override boxes switch a color between inherited and set.
-    document.querySelectorAll('#celebrian-config .cel-override').forEach(function (box) {
-        box.addEventListener('change', function () {
-            var li = box.closest('li');
-            li.querySelector('input[type=color]').disabled = !box.checked;
-            li.querySelector('.cel-inherit').hidden = box.checked;
-        });
-    });
-    // Library page: Customize boxes switch a field on and off.
-    document.querySelectorAll('#celebrian-config .cel-customize').forEach(function (box) {
-        box.addEventListener('change', function () {
-            box.closest('li').querySelectorAll('input:not(.cel-customize), select').forEach(function (el) {
-                el.disabled = !box.checked;
+    // "Same as ..." / "Customize" choices: show the input only when it is in use.
+    // (The saved value comes from the choice; a hidden input is ignored.)
+    document.querySelectorAll('#celebrian-config .cel-choice').forEach(function (choice) {
+        var control = choice.querySelector('.cel-control');
+        choice.querySelectorAll('input[type=radio]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                control.hidden = radio.value !== '1';
             });
         });
     });
+    // Color swatches: set from data-color, since inline style attributes may be blocked by CSP.
+    document.querySelectorAll('#celebrian-config .cel-swatch[data-color]').forEach(function (swatch) {
+        swatch.style.backgroundColor = swatch.getAttribute('data-color');
+    });
+
+    // Colors that inherit: picking a color makes it custom; Reset goes back to inheriting.
+    document.querySelectorAll('#celebrian-config .cel-inherit-row').forEach(function (row) {
+        var picker = row.querySelector('input[type=color]');
+        var flag   = row.querySelector('.cel-override-flag');
+        var inheritNote = row.querySelector('.cel-inherit-note');
+        var customNote  = row.querySelector('.cel-custom-note');
+        function show(custom) {
+            flag.value = custom ? '1' : '';
+            inheritNote.hidden = custom;
+            customNote.hidden = !custom;
+        }
+        picker.addEventListener('input', function () { show(true); });
+        row.querySelector('.cel-reset-color').addEventListener('click', function () {
+            picker.value = row.getAttribute('data-inherit-color');
+            show(false);
+        });
+    });
+
 </script>
 
 [% END %]
