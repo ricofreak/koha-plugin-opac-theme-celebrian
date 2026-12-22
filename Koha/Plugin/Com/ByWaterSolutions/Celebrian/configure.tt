@@ -16,7 +16,7 @@
         <input type="hidden" name="class" value="[% CLASS | html %]" />
         <input type="hidden" name="method" value="configure" />
         <label for="cel-library">Editing settings for</label>
-        <select id="cel-library" name="library" onchange="this.form.submit()">
+        <select id="cel-library" name="library">
             <option value="">All libraries</option>
             [% FOREACH lib IN libraries %]
                 <option value="[% lib.code | html %]" [% IF lib.code == library %]selected[% END %]>
@@ -41,17 +41,28 @@
         <input type="hidden" name="library" value="[% library | html %]" />
         <input type="hidden" name="op" value="cud-save" />
 
-        [% FOREACH section IN layout %]
-            [% IF section.collapsed %]<details class="cel-section">[% ELSE %]<div class="cel-section">[% END %]
-            [% IF section.collapsed %]<summary><h2>[% section.label | html %]</h2></summary>[% ELSE %]<h2>[% section.label | html %]</h2>[% END %]
-            [% IF section.intro && !library %]<p class="hint">[% section.intro | html %]</p>[% END %]
+        [%# Tabs follow Galadriel's names and order, so its users find things where they expect %]
+        <ul class="nav nav-tabs" id="cel-tabs" role="tablist">
+        [% FOREACH tab IN layout %]
+            <li class="nav-item" role="presentation">
+                <a class="nav-link[% IF loop.first %] active[% END %]" id="cel-tab-[% tab.id | html %]" data-bs-toggle="tab"
+                   href="#cel-pane-[% tab.id | html %]" role="tab" aria-controls="cel-pane-[% tab.id | html %]"
+                   aria-selected="[% loop.first ? 'true' : 'false' %]">[% tab.label | html %]</a>
+            </li>
+        [% END %]
+        </ul>
 
-            [% FOREACH group IN section.groups %]
+        <div class="tab-content">
+        [% FOREACH tab IN layout %]
+            <div class="tab-pane fade[% IF loop.first %] show active[% END %]" id="cel-pane-[% tab.id | html %]"
+                 role="tabpanel" aria-labelledby="cel-tab-[% tab.id | html %]">
+            [% IF tab.intro && !library %]<p class="hint">[% tab.intro | html %]</p>[% END %]
+
+            [% FOREACH group IN tab.groups %]
                 <fieldset class="rows">
                     [% IF group.label %]<legend>[% group.label | html %]</legend>[% END %]
                     <ol>
                     [% FOREACH s IN group.settings %]
-                        [% NEXT IF library && s.global %]
                         [% SET val = values.${s.key} %]
                         <li>
                         <label for="[% s.key | html %]">[% s.label | html %]</label>
@@ -94,8 +105,9 @@
                     </ol>
                 </fieldset>
             [% END %]
-            [% IF section.collapsed %]</details>[% ELSE %]</div>[% END %]
+            </div>
         [% END %]
+        </div>
 
         <fieldset class="action">
             <input type="submit" class="btn btn-primary" value="Save" />
@@ -109,24 +121,40 @@
             <input type="hidden" name="method" value="configure" />
             <input type="hidden" name="library" value="[% library | html %]" />
             <input type="hidden" name="op" value="cud-reset-library" />
-            <button type="submit" class="btn btn-default"
-                    onclick="return confirm('Remove all customizations for this library?')">
+            <button type="submit" class="btn btn-default">
                 Remove this library's customizations
             </button>
         </form>
     [% END %]
 </div>
 
-<style>
-    #celebrian-config .cel-section { margin-bottom: 1.5rem; }
-    #celebrian-config summary { cursor: pointer; }
-    #celebrian-config summary h2 { display: inline; }
+<style nonce="[% Koha.CSPNonce | $raw %]">
+    #celebrian-config .tab-content { padding-top: 1rem; }
     #celebrian-config .cel-library-picker { margin: 1rem 0; }
     #celebrian-config .cel-library-picker label { font-weight: bold; margin-right: .5em; }
     #celebrian-config .cel-customize-label { float: none; width: auto; margin-right: 1em; font-weight: normal; }
     #celebrian-config .cel-reset { margin-top: 1rem; }
 </style>
-<script>
+<script nonce="[% Koha.CSPNonce | $raw %]">
+    // Inline event handlers (onchange=, onclick=) can't carry a CSP nonce,
+    // so every handler on this page is attached here instead.
+
+    // Library picker: switch library as soon as one is chosen.
+    var picker = document.getElementById('cel-library');
+    if (picker) {
+        picker.addEventListener('change', function () {
+            picker.form.submit();
+        });
+    }
+    // Library page: confirm before removing a library's customizations.
+    var reset = document.querySelector('#celebrian-config .cel-reset');
+    if (reset) {
+        reset.addEventListener('submit', function (e) {
+            if (!confirm('Remove all customizations for this library?')) {
+                e.preventDefault();
+            }
+        });
+    }
     // All-libraries page: override boxes switch a color between inherited and set.
     document.querySelectorAll('#celebrian-config .cel-override').forEach(function (box) {
         box.addEventListener('change', function () {

@@ -23,31 +23,21 @@ our $metadata = {
     version         => $VERSION,
 };
 
-# ---------------------------------------------------------------------------
-# SETTINGS
-#
-# Every setting lives here, once. The config page, defaults, validation and
-# the CSS variables printed in the OPAC are all built from this list, so
-# adding a setting means adding one entry here and nothing else.
-#
-#   key      name it's saved under
-#   section  which part of the config page it appears in (see @SECTIONS)
-#   type     boolean | color | number | select | url
-#   token    CSS variable it sets in the OPAC (leave out if none)
-#   inherits for overrides: the setting it falls back to when not overridden
-#   global   same for every library; can't be customized per library
-# ---------------------------------------------------------------------------
-
 our $SETTINGS_VERSION = 1;    # bump when settings change shape; migrate in upgrade()
 
-our @SECTIONS = (
-    { id => 'essentials', label => 'Essentials',      intro => 'Most libraries only need these.' },
-    { id => 'color',      label => 'Color' },
-    { id => 'typography', label => 'Typography' },
-    { id => 'shape',      label => 'Shape & spacing' },
-    { id => 'overrides',  label => 'Overrides',  collapsed => 1, intro => 'Leave unchecked to inherit from the settings above.' },
-    { id => 'components', label => 'Components', collapsed => 1 },
-    { id => 'advanced',   label => 'Advanced',   collapsed => 1 },
+my $INHERIT_INTRO = 'Leave unchecked to use the colors from the Global tab.';
+
+our @TABS = (
+    { id => 'global',     label => 'Global' },
+    { id => 'navbar',     label => 'Top navigation bar', intro => $INHERIT_INTRO },
+    { id => 'search',     label => 'Main search bar' },
+    { id => 'moresearch', label => 'More searches' },
+    { id => 'login',      label => 'Login box' },
+    { id => 'breadcrumb', label => 'Breadcrumbs' },
+    { id => 'results',    label => 'Search results' },
+    { id => 'online',     label => 'Online resources' },
+    { id => 'advsearch',  label => 'Advanced search' },
+    { id => 'footer',     label => 'Footer', intro => $INHERIT_INTRO },
 );
 
 # Fixed font stacks, so nothing typed by a user ends up inside a <style> block.
@@ -65,51 +55,51 @@ our @FONT_OPTIONS = (
     [ mono     => 'Monospace' ],
 );
 
+
 our @SETTINGS = (
 
-    # Essentials
-    { key => 'theme_enabled',      section => 'essentials', type => 'boolean', default => 0, label => 'Enable Celebrían on the OPAC', global => 1 },
-    { key => 'components_enabled', section => 'essentials', type => 'boolean', default => 0, label => 'Enable components (carousels)',
+    # Global tab
+    { key => 'theme_enabled',      tab => 'global', group => 'Celebrían', type => 'boolean', default => 0, label => 'Enable Celebrían on the OPAC', global => 1 },
+    { key => 'components_enabled', tab => 'global', group => 'Celebrían', type => 'boolean', default => 0, label => 'Enable components (carousels)',
       hint => 'Works even when Celebrían is off on the OPAC.', global => 1 },
-    { key => 'layout_theme', section => 'essentials', type => 'select', default => 'none', label => 'Theme',
+    { key => 'layout_theme', tab => 'global', group => 'Celebrían', type => 'select', default => 'none', label => 'Theme',
       options => \&_theme_options,
       hint => 'Layout and type style. Colors always come from the color settings.' },
-    { key => 'logo_url',      section => 'essentials', type => 'url',    default => '',        label => 'Logo URL',
-      hint => 'Replaces the Koha logo in the header. Leave blank to keep it.' },
-    { key => 'logo_width',  section => 'essentials', type => 'number', default => 200, min => 40, max => 500, unit => 'px',
-      label => 'Logo width',  token => '--cel-logo-width' },
-    { key => 'logo_height', section => 'essentials', type => 'number', default => 50,  min => 20, max => 150, unit => 'px',
-      label => 'Logo height', token => '--cel-logo-height' },
-    { key => 'color_primary', section => 'essentials', type => 'color',  default => '#2b5c8a', label => 'Primary color', token => '--cel-primary' },
-    { key => 'color_accent',  section => 'essentials', type => 'color',  default => '#c8702a', label => 'Accent color',  token => '--cel-accent' },
-    { key => 'font_body',     section => 'essentials', type => 'select', default => 'theme',  label => 'Font',
-      options => \@FONT_OPTIONS, token => '--cel-font-body', font => '--cel-theme-font-body' },
 
-    # Color
-    { key => 'color_text',       section => 'color', type => 'color', default => '#1f2328', label => 'Text color',      token => '--cel-text' },
-    { key => 'color_background', section => 'color', type => 'color', default => '#ffffff', label => 'Page background', token => '--cel-bg' },
-    { key => 'color_link',       section => 'color', type => 'color', default => '', label => 'Link color',
+    { key => 'logo_url',    tab => 'global', group => 'Logo', type => 'url',    default => '',  label => 'Logo URL',
+      hint => 'Replaces the Koha logo in the header. Leave blank to keep it.' },
+    { key => 'logo_height', tab => 'global', group => 'Logo', type => 'number', default => 50,  min => 20, max => 150, unit => 'px',
+      label => 'Logo height', token => '--cel-logo-height' },
+    { key => 'logo_width',  tab => 'global', group => 'Logo', type => 'number', default => 200, min => 40, max => 500, unit => 'px',
+      label => 'Logo width',  token => '--cel-logo-width' },
+
+    { key => 'color_primary',    tab => 'global', group => 'General color options', type => 'color', default => '#2b5c8a', label => 'Primary color',   token => '--cel-primary' },
+    { key => 'color_accent',     tab => 'global', group => 'General color options', type => 'color', default => '#c8702a', label => 'Accent color',    token => '--cel-accent' },
+    { key => 'color_text',       tab => 'global', group => 'General color options', type => 'color', default => '#1f2328', label => 'Text color',      token => '--cel-text' },
+    { key => 'color_background', tab => 'global', group => 'General color options', type => 'color', default => '#ffffff', label => 'Page background', token => '--cel-bg' },
+    { key => 'color_link',       tab => 'global', group => 'General color options', type => 'color', default => '',        label => 'Link color',
       token => '--cel-link', inherits => 'color_primary' },
 
-    # Typography
-    { key => 'font_heading',   section => 'typography', type => 'select', default => 'theme', label => 'Heading font',
+    { key => 'font_body',    tab => 'global', group => 'Typography', type => 'select', default => 'theme', label => 'Font',
+      options => \@FONT_OPTIONS, token => '--cel-font-body', font => '--cel-theme-font-body' },
+    { key => 'font_heading', tab => 'global', group => 'Typography', type => 'select', default => 'theme', label => 'Heading font',
       options => \@FONT_OPTIONS, token => '--cel-font-heading', font => '--cel-theme-font-heading' },
-    { key => 'text_size', section => 'typography', type => 'number', default => 100, min => 80, max => 150, unit => '%',
+    { key => 'text_size',    tab => 'global', group => 'Typography', type => 'number', default => 100, min => 80, max => 150, unit => '%',
       label => 'Text size', token => '--cel-text-size',
       hint => 'Relative to the reader\'s own browser setting, so their preference still counts.' },
 
-    # Shape & spacing
-    { key => 'radius', section => 'shape', type => 'number', default => 6, min => 0, max => 24, unit => 'px',
+    { key => 'radius', tab => 'global', group => 'General options', type => 'number', default => 6, min => 0, max => 24, unit => 'px',
       label => 'Corner radius', token => '--cel-radius' },
 
-    # Overrides, in page order top to bottom. Empty value = inherit.
-    { key => 'header_bg',   section => 'overrides', group => 'Header & navigation', type => 'color', default => '',
+    # Area overrides. Empty value = inherit from the Global tab.
+    { key => 'header_bg',   tab => 'navbar', group => 'Top navigation bar', type => 'color', default => '',
       label => 'Header background', token => '--cel-header-bg', inherits => 'color_primary' },
-    { key => 'header_text', section => 'overrides', group => 'Header & navigation', type => 'color', default => '',
+    { key => 'header_text', tab => 'navbar', group => 'Top navigation bar', type => 'color', default => '',
       label => 'Header text', token => '--cel-header-text', inherits => 'on_primary' },
-    { key => 'footer_bg',   section => 'overrides', group => 'Footer', type => 'color', default => '',
+
+    { key => 'footer_bg',   tab => 'footer', group => 'Footer', type => 'color', default => '',
       label => 'Footer background', token => '--cel-footer-bg', inherits => 'color_primary' },
-    { key => 'footer_text', section => 'overrides', group => 'Footer', type => 'color', default => '',
+    { key => 'footer_text', tab => 'footer', group => 'Footer', type => 'color', default => '',
       label => 'Footer text', token => '--cel-footer-text', inherits => 'on_primary' },
 );
 
@@ -255,7 +245,7 @@ sub configure {
     my $values   = $self->settings($branch);
     my $template = $self->get_template( { file => 'configure.tt' } );
     $template->param(
-        layout    => _config_layout(),
+        layout    => _config_layout($branch),
         values    => { %$values, %{ _derived_values($values) } },
         library   => $branch,
         custom    => $branch ? ( $overrides->{$branch} || {} ) : {},
@@ -264,12 +254,6 @@ sub configure {
     );
     $self->output_html( $template->output() );
 }
-
-# ---------------------------------------------------------------------------
-# OPAC hooks. Built on each page view: two small plugin_data reads and one
-# small file read, so there's no cache to keep in sync. Edits to the config
-# page or to celebrian.css show up on the next page load.
-# ---------------------------------------------------------------------------
 
 sub opac_head {
     my ($self) = @_;
@@ -423,9 +407,10 @@ sub _options {
 
 # Sections -> groups -> settings, in order, for configure.tt.
 sub _config_layout {
+    my ($library) = @_;
     my @out;
-    for my $sec (@SECTIONS) {
-        my @items = grep { $_->{section} eq $sec->{id} } @SETTINGS;
+    for my $tab (@TABS) {
+        my @items = grep { $_->{tab} eq $tab->{id} && !( $library && $_->{global} ) } @SETTINGS;
         next unless @items;
         my ( @groups, %group );
         for my $s (@items) {
@@ -439,9 +424,8 @@ sub _config_layout {
             $item{inherits_label} = _parent( $s->{inherits} )->{label} if $s->{inherits};
             push @{ $group{$g}{settings} }, \%item;
         }
-        push @out, { %$sec, groups => \@groups };
+        push @out, { %$tab, groups => \@groups };
     }
     return \@out;
 }
-
 1;
