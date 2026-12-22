@@ -76,7 +76,7 @@
     [%- CASE -%][% name | html %]
 [%- END %][% END %]
 
-[%# A setting's value as text, e.g. on a library's page: "Same as all libraries: 50 px" %]
+[%# A setting's value as text, e.g. on a library's page: "Inherited from 'All libraries': 50 px" %]
 [% BLOCK show_value %]
     [%- IF s.type == 'color' -%]
         <span class="cel-swatch" data-color="[% v | html %]"></span> [% v | html %]
@@ -111,6 +111,13 @@
     [% END %]
 [% END %]
 
+[%# Where an inherited color comes from: "Inherited from ..." %]
+[% BLOCK inherit_source %][% SWITCH id %]
+    [%- CASE 'on_primary' -%]Primary color
+    [%- CASE 'on_accent' -%]Accent color
+    [%- CASE -%][% INCLUDE setting_label %]
+[%- END %][% END %]
+
 <div id="celebrian-config">
     <h1>Celebrían</h1>
 
@@ -128,7 +135,7 @@
         <input type="hidden" name="class" value="[% CLASS | html %]" />
         <input type="hidden" name="method" value="configure" />
         <label for="cel-library">Editing settings for</label>
-        <select id="cel-library" name="library">
+        <select id="cel-library" name="library" class="form-select form-select-lg">
             <option value="">All libraries</option>
             [% FOREACH lib IN libraries %]
                 <option value="[% lib.code | html %]" [% IF lib.code == library %]selected[% END %]>
@@ -152,7 +159,7 @@
             </p>
             <p>
                 Choose <strong>Customize for this library</strong> on any setting it should change.
-                Settings left on <strong>Same as all libraries</strong> keep following the all-libraries
+                Settings left on <strong>Inherited from 'All libraries'</strong> keep following the all-libraries
                 settings, including future changes to them.
             </p>
             <a class="btn btn-default btn-sm" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure">Back to all libraries</a>
@@ -211,7 +218,7 @@
                             [% SET v = all_values.${s.key} || all_values.${s.inherits} %]
                             <div class="cel-choice">
                                 <label><input type="radio" name="[% s.key | html %]_customize" value="" [% UNLESS own %]checked[% END %] />
-                                    Same as all libraries: [% PROCESS show_value %]</label>
+                                    Inherited from 'All libraries': [% PROCESS show_value %]</label>
                                 <label><input type="radio" name="[% s.key | html %]_customize" value="1" [% IF own %]checked[% END %] />
                                     Customize for this library</label>
                                 <div class="cel-control" [% UNLESS own %]hidden[% END %]>[% PROCESS control %]</div>
@@ -223,9 +230,13 @@
                             <span class="cel-inherit-row" data-inherit-color="[% values.${s.inherits} | html %]">
                                 <input type="hidden" name="[% s.key | html %]_override" value="[% val ? 1 : '' %]" class="cel-override-flag" />
                                 [% PROCESS control %]
-                                <span class="cel-inherit-note" [% IF val %]hidden[% END %]>Uses [% INCLUDE setting_label id = s.inherits %]</span>
-                                <span class="cel-custom-note" [% UNLESS val %]hidden[% END %]>Custom color ·
-                                    <button type="button" class="btn btn-link btn-sm cel-reset-color">Reset to [% INCLUDE setting_label id = s.inherits %]</button>
+                                <span class="cel-inherit-note" [% IF val %]hidden[% END %]>Inherited from [% INCLUDE inherit_source id = s.inherits %]</span>
+                                <span class="cel-custom-note" [% UNLESS val %]hidden[% END %]>
+                                    <button type="button" class="btn btn-link btn-sm cel-reset-color"
+                                            title="Go back to [% INCLUDE inherit_source id = s.inherits %]">
+                                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 3a5 5 0 1 1-4.6 3H1.8A6.5 6.5 0 1 0 3.9 3L2.5 1.6V5.5h3.9L5 4.1A5 5 0 0 1 8 3z"/></svg>
+                                        Reset
+                                    </button>
                                 </span>
                             </span>
 
@@ -263,6 +274,11 @@
     #celebrian-config .cel-inherit-note, #celebrian-config .cel-custom-note { margin-left: .5em; color: #666; }
     #celebrian-config .cel-reset-color { padding: 0; vertical-align: baseline; }
     #celebrian-config .cel-inherit-row input[type=color] { vertical-align: middle; }
+    #celebrian-config .cel-library-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 1.5rem; }
+    #celebrian-config .cel-library-picker label { font-size: 1.5rem; font-weight: bold; margin: 0; }
+    #celebrian-config .cel-library-picker select { width: auto; min-width: 22rem; font-size: 1.25rem; }
+    #celebrian-config .cel-reset-color { padding: 0; vertical-align: baseline; text-decoration: none; }
+    #celebrian-config .cel-reset-color svg { vertical-align: -2px; }
 </style>
 <script nonce="[% Koha.CSPNonce | $raw %]">
     // Inline event handlers (onchange=, onclick=) can't carry a CSP nonce,
@@ -285,7 +301,7 @@
             }
         });
     }
-    // "Same as ..." / "Customize" choices: show the input only when it is in use.
+
     // (The saved value comes from the choice; a hidden input is ignored.)
     document.querySelectorAll('#celebrian-config .cel-choice').forEach(function (choice) {
         var control = choice.querySelector('.cel-control');
