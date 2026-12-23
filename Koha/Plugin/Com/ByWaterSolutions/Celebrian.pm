@@ -24,50 +24,161 @@ our $metadata = {
     version         => $VERSION,
 };
 
-# These are ths settings for the config page 
-# key = name of the setting 
-# type = form field type, boolean, color/hex, number, or URL ( for images )
-# default = the defauly value with Celebrian turned on but nothing else configured 
-# global = set to 1 if the setting is 'global' and applied to all OPACs 
-# min. max 
-# unit 
-# options 
-# the CSS variable i.e (--bg-color)
-# inherits - when a setting is blank inheirit from celebrian.css
-# font - the font family either from the layout's on stylesheet or user chosen 
+# These are the settings for the config page
+# key      = name of the setting
+# type     = form field type: boolean, color (hex), number, select, or url (for images)
+# default  = the default value with Celebrían turned on but nothing else configured
+# global   = set to 1 if the setting is for the whole plugin and can't be changed per theme
+# min, max = lowest and highest number allowed
+# unit     = px or %, added after the number in the CSS
+# options  = the choices for a select
+# token    = the CSS variable it sets, e.g. --cel-primary
+# inherits = when blank, use this color instead (the fallback is set in celebrian.css)
+# font     = the CSS variable for the layout style's own font, used when 'theme' is picked
 our @SETTINGS = (
-    # The main on or off switch for the plugin 
+    # The main on or off switch for the plugin
+    {
+        key     => 'theme_enabled',
+        type    => 'boolean',
+        default => 0,
+        global  => 1,
+    },
 
-    { key => 'theme_enabled',      type => 'boolean', default => 0, global => 1 },
+    # layout 
+    {
+        key     => 'layout_theme',
+        type    => 'select',
+        default => 'none',
+        options => \&_theme_options,
+    },
 
-    { key => 'layout_theme', type => 'select', default => 'none', options => \&_theme_options },
+    # Logo
+    {
+        key     => 'logo_url',
+        type    => 'url',
+        default => '',
+    },
+    {
+        key     => 'logo_height',
+        type    => 'number',
+        default => 50,
+        min     => 20,
+        max     => 150,
+        unit    => 'px',
+        token   => '--cel-logo-height',
+    },
+    {
+        key     => 'logo_width',
+        type    => 'number',
+        default => 200,
+        min     => 40,
+        max     => 500,
+        unit    => 'px',
+        token   => '--cel-logo-width',
+    },
 
-    { key => 'logo_url',    type => 'url',    default => '' },
-    { key => 'logo_height', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
-    { key => 'logo_width',  type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
+    # Colors
+    {
+        key     => 'color_primary',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-primary',
+    },
+    {
+        key     => 'color_accent',
+        type    => 'color',
+        default => '#c8702a',
+        token   => '--cel-accent',
+    },
+    {
+        key     => 'color_text',
+        type    => 'color',
+        default => '#1f2328',
+        token   => '--cel-text',
+    },
+    {
+        key     => 'color_background',
+        type    => 'color',
+        default => '#ffffff',
+        token   => '--cel-bg',
+    },
+    {
+        key      => 'color_link',
+        type     => 'color',
+        default  => '',
+        token    => '--cel-link',
+        inherits => 'color_primary',
+    },
 
-    { key => 'color_primary',    type => 'color', default => '#2b5c8a', token => '--cel-primary' },
-    { key => 'color_accent',     type => 'color', default => '#c8702a', token => '--cel-accent' },
-    { key => 'color_text',       type => 'color', default => '#1f2328', token => '--cel-text' },
-    { key => 'color_background', type => 'color', default => '#ffffff', token => '--cel-bg' },
-    { key => 'color_link',       type => 'color', default => '', token => '--cel-link', inherits => 'color_primary' },
+    # Fonts and text
+    {
+        key     => 'font_body',
+        type    => 'select',
+        default => 'theme',
+        options => [ map { [$_] } qw( theme system serif humanist mono ) ],
+        token   => '--cel-font-body',
+        font    => '--cel-theme-font-body',
+    },
+    {
+        key     => 'font_heading',
+        type    => 'select',
+        default => 'theme',
+        options => [ map { [$_] } qw( theme system serif humanist mono ) ],
+        token   => '--cel-font-heading',
+        font    => '--cel-theme-font-heading',
+    },
+    {
+        key     => 'text_size',
+        type    => 'number',
+        default => 100,
+        min     => 80,
+        max     => 150,
+        unit    => '%',
+        token   => '--cel-text-size',
+    },
 
-    { key => 'font_body',    type => 'select', default => 'theme',
-      options => [ map { [$_] } qw( theme system serif humanist mono ) ],
-      token => '--cel-font-body', font => '--cel-theme-font-body' },
-    { key => 'font_heading', type => 'select', default => 'theme',
-      options => [ map { [$_] } qw( theme system serif humanist mono ) ],
-      token => '--cel-font-heading', font => '--cel-theme-font-heading' },
-    { key => 'text_size',    type => 'number', default => 100, min => 80, max => 150, unit => '%',
-      token => '--cel-text-size' },
+    # Rounded corners
+    {
+        key     => 'radius',
+        type    => 'number',
+        default => 6,
+        min     => 0,
+        max     => 24,
+        unit    => 'px',
+        token   => '--cel-radius',
+    },
 
-    { key => 'radius', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
+    # Header
+    {
+        key      => 'header_bg',
+        type     => 'color',
+        default  => '',
+        token    => '--cel-header-bg',
+        inherits => 'color_primary',
+    },
+    {
+        key      => 'header_text',
+        type     => 'color',
+        default  => '',
+        token    => '--cel-header-text',
+        inherits => 'on_primary',
+    },
 
-    { key => 'header_bg',   type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
-    { key => 'header_text', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
-
-    { key => 'footer_bg',   type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary' },
-    { key => 'footer_text', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary' },
+    # Footer
+    {
+        key      => 'footer_bg',
+        type     => 'color',
+        default  => '',
+        token    => '--cel-footer-bg',
+        inherits => 'color_primary',
+    },
+    {
+        key      => 'footer_text',
+        type     => 'color',
+        default  => '',
+        token    => '--cel-footer-text',
+        inherits => 'on_primary',
+    },
 );
 
 sub new {
