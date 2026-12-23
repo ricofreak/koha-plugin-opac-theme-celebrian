@@ -1,11 +1,15 @@
+Enable components (carousels):
 [% USE raw %]
 [% USE Koha %]
+[% PROCESS 'html_helpers.inc' %]
 [% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
 
 [%# ------------------------------------------------------------------
     Every piece of text on this page lives in this template, so it can be
     translated. The Perl only passes ids and keys.
     ------------------------------------------------------------------ %]
+
+[%# Never set a variable called theme here: Koha builds its CSS and image paths from it. %]
 
 [%# Tab names %]
 [% BLOCK tab_label %][% SWITCH id %]
@@ -23,7 +27,6 @@
 
 [%# Headings within a tab %]
 [% BLOCK group_label %][% SWITCH id %]
-    [%- CASE 'celebrian' -%]Celebrían
     [%- CASE 'logo' -%]Logo
     [%- CASE 'colors' -%]General color options
     [%- CASE 'typography' -%]Typography
@@ -32,11 +35,10 @@
     [%- CASE 'footer' -%]Footer
 [%- END %][% END %]
 
-[%# Setting names, by key; also the "Use ..." text for colors that inherit %]
+[%# Setting names, by key %]
 [% BLOCK setting_label %][% SWITCH id %]
     [%- CASE 'theme_enabled' -%]Enable Celebrían on the OPAC
-    [%- CASE 'components_enabled' -%]Enable components (carousels)
-    [%- CASE 'layout_theme' -%]Theme
+    [%- CASE 'layout_theme' -%]Layout style
     [%- CASE 'logo_url' -%]Logo URL
     [%- CASE 'logo_height' -%]Logo height
     [%- CASE 'logo_width' -%]Logo width
@@ -53,22 +55,19 @@
     [%- CASE 'header_text' -%]Header text
     [%- CASE 'footer_bg' -%]Footer background
     [%- CASE 'footer_text' -%]Footer text
-    [%- CASE 'on_accent' -%]automatic color (readable on Accent color)
-    [%- CASE 'on_primary' -%]automatic color (readable on Primary color)
 [%- END %][% END %]
 
 [%# Help text under a setting, by key %]
 [% BLOCK setting_hint %][% SWITCH id %]
-    [%- CASE 'components_enabled' -%]Works even when Celebrían is off on the OPAC.
-    [%- CASE 'layout_theme' -%]Layout and type style. Colors always come from the color settings.
+    [%- CASE 'layout_theme' -%]Layout and fonts only. Colors always come from the color settings.
     [%- CASE 'logo_url' -%]Replaces the Koha logo in the header. Leave blank to keep it.
     [%- CASE 'text_size' -%]Relative to the reader's own browser setting, so their preference still counts.
 [%- END %][% END %]
 
-[%# Choices in a dropdown. Theme names come from each theme file's "Name:" header. %]
+[%# Choices in a dropdown. Layout style names come from each layout file's "Name:" header. %]
 [% BLOCK option_label %][% SWITCH id %]
-    [%- CASE 'none' -%]No theme
-    [%- CASE 'theme' -%]Use the theme's font
+    [%- CASE 'none' -%]None
+    [%- CASE 'theme' -%]Layout style's font
     [%- CASE 'system' -%]System sans-serif
     [%- CASE 'serif' -%]Serif
     [%- CASE 'humanist' -%]Humanist sans-serif
@@ -76,278 +75,332 @@
     [%- CASE -%][% name | html %]
 [%- END %][% END %]
 
-[%# A setting's value as text, e.g. on a library's page: "Inherited from 'All libraries': 50 px" %]
-[% BLOCK show_value %]
-    [%- IF s.type == 'color' -%]
-        <span class="cel-swatch" data-color="[% v | html %]"></span> [% v | html %]
-    [%- ELSIF s.type == 'boolean' -%]
-        [% v ? 'On' : 'Off' %]
+[%# What "Use default" gives, shown under a setting %]
+[% BLOCK default_hint %]
+    [%- IF s.inherits && s.default == '' -%]
+        [%- SWITCH s.inherits -%]
+        [%- CASE 'color_primary' -%]Default: same as Primary color
+        [%- CASE 'on_primary' -%]Default: light or dark, whichever is easier to read on Primary color
+        [%- END -%]
     [%- ELSIF s.type == 'select' -%]
-        [% FOREACH opt IN s.options %][% IF opt.0 == v %][% INCLUDE option_label id = opt.0, name = opt.1 %][% END %][% END %]
-    [%- ELSIF s.type == 'number' -%]
-        [% v | html %] [% s.unit | html %]
+        Default: [% FOREACH opt IN s.options %][% IF opt.0 == s.default %][% INCLUDE option_label id = opt.0, name = opt.1 %][% END %][% END %]
+    [%- ELSIF s.default == '' -%]
+        Default: none
     [%- ELSE -%]
-        [% v ? v : '(none)' | html %]
+        Default: [% s.default | html %][% IF s.unit %] [% s.unit | html %][% END %]
     [%- END -%]
 [% END %]
 
-[%# The input for a setting %]
-[% BLOCK control %]
-    [% IF s.type == 'boolean' %]
-        <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF val %]checked[% END %] />
-    [% ELSIF s.type == 'color' %]
-        <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% (val || values.${s.inherits}) | html %]" />
-    [% ELSIF s.type == 'number' %]
-        <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]"
-               min="[% s.min | html %]" max="[% s.max | html %]" step="1" /> [% s.unit | html %]
-    [% ELSIF s.type == 'select' %]
-        <select id="[% s.key | html %]" name="[% s.key | html %]">
-        [% FOREACH opt IN s.options %]
-            <option value="[% opt.0 | html %]" [% IF opt.0 == val %]selected[% END %]>[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
+[%# One setting: label, input, "Use default", contrast badge, help text %]
+[% BLOCK setting_row %]
+    <li data-setting="[% s.key | html %]" data-default="[% s.default | html %]" data-follows="[% s.inherits | html %]">
+        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>
+        [% IF s.type == 'color' %]
+            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" />
+            <input type="text" class="color-code" size="8" maxlength="7" value="[% s.value | html %]" aria-label="Color code" />
+        [% ELSIF s.type == 'number' %]
+            <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" min="[% s.min | html %]" max="[% s.max | html %]" step="1" /> [% s.unit | html %]
+        [% ELSIF s.type == 'select' %]
+            <select id="[% s.key | html %]" name="[% s.key | html %]">
+                [% FOREACH opt IN s.options %]
+                    [% IF opt.0 == s.value %]
+                        <option value="[% opt.0 | html %]" selected="selected">[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
+                    [% ELSE %]
+                        <option value="[% opt.0 | html %]">[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
+                    [% END %]
+                [% END %]
+            </select>
+        [% ELSE %]
+            <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" size="50" />
         [% END %]
-        </select>
-    [% ELSE %]
-        <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% val | html %]" size="50" />
-    [% END %]
+        [% IF s.has_default %]
+            <label class="yesno"><input type="checkbox" class="use-default" name="[% s.key | html %]_default" value="1" [% IF s.is_default %]checked="checked"[% END %] /> Use default</label>
+        [% END %]
+        [% IF s.contrast %]
+            <span class="badge" data-contrast="[% s.contrast | html %]" hidden>
+                [% IF s.contrast == 'auto' %]Contrast with its text[% ELSE %]Contrast with [% INCLUDE setting_label id = s.contrast %][% END %]:
+                <span class="contrast-ratio"></span>:1<span class="contrast-low">, too low</span>
+            </span>
+        [% END %]
+        [% hint = INCLUDE setting_hint id = s.key %]
+        [% IF hint %]<div class="hint">[% hint | $raw %]</div>[% END %]
+        [% IF s.has_default %]<div class="hint">[% INCLUDE default_hint %]</div>[% END %]
+    </li>
 [% END %]
 
-[%# Where an inherited color comes from: "Inherited from ..." %]
-[% BLOCK inherit_source %][% SWITCH id %]
-    [%- CASE 'on_primary' -%]Primary color
-    [%- CASE 'on_accent' -%]Accent color
-    [%- CASE -%][% INCLUDE setting_label %]
-[%- END %][% END %]
+[%# Hidden fields every form here needs %]
+[% BLOCK form_fields %]
+    [% INCLUDE 'csrf-token.inc' %]
+    <input type="hidden" name="class" value="[% CLASS | html %]" />
+    <input type="hidden" name="method" value="configure" />
+    <input type="hidden" name="op" value="[% form_op | html %]" />
+[% END %]
 
-<div id="celebrian-config">
-    <h1>Celebrían</h1>
+[% SET run = '/cgi-bin/koha/plugins/run.pl' %]
+[% page = BLOCK %][% run | html %]?class=[% CLASS | uri %]&amp;method=configure[% END %]
 
-    [% IF saved %]
-        <div class="alert alert-info">
-        [% SWITCH saved %]
-            [% CASE 'all' %]Settings saved for all libraries.
-            [% CASE 'library' %]Settings saved for this library.
-            [% CASE 'reset' %]This library now uses the all-libraries settings.
-        [% END %]
-        </div>
-    [% END %]
+[% SWITCH message %]
+[% CASE 'theme_saved' %]
+    <div class="alert alert-info">Theme saved.</div>
+[% CASE 'theme_deleted' %]
+    <div class="alert alert-info">Theme deleted. Its libraries now use the default theme.</div>
+[% CASE 'settings_saved' %]
+    <div class="alert alert-info">Settings saved.</div>
+[% CASE 'name_required' %]
+    <div class="alert alert-warning">The theme was not saved because it had no name.</div>
+[% CASE 'not_found' %]
+    <div class="alert alert-warning">That theme no longer exists.</div>
+[% END %]
 
-    <form method="get" action="/cgi-bin/koha/plugins/run.pl" class="cel-library-picker">
-        <input type="hidden" name="class" value="[% CLASS | html %]" />
-        <input type="hidden" name="method" value="configure" />
-        <label for="cel-library">Editing settings for</label>
-        <select id="cel-library" name="library" class="form-select form-select-lg">
-            <option value="">All libraries</option>
-            [% FOREACH lib IN libraries %]
-                <option value="[% lib.code | html %]" [% IF lib.code == library %]selected[% END %]>
-                    [% lib.name | html %][% IF lib.customized %] (customized)[% END %]
-                </option>
-            [% END %]
-        </select>
-        <noscript><input type="submit" class="btn btn-default" value="Go" /></noscript>
-    </form>
+[% IF op == 'list' %]
+    <div id="toolbar" class="btn-toolbar">
+        <a class="btn btn-default" href="[% page | $raw %]&amp;op=add_form"><i class="fa fa-plus"></i> New theme</a>
+    </div>
 
-    [% IF library %]
-        [% FOREACH lib IN libraries %][% IF lib.code == library %][% SET library_name = lib.name %][% END %][% END %]
-        <div class="alert alert-warning cel-library-banner">
-            <p>
-                You are editing <strong>[% library_name | html %]</strong> only.
-                [% IF custom.size %]
-                    [% custom.size | html %] setting[% IF custom.size != 1 %]s are[% ELSE %] is[% END %] customized for this library.
-                [% ELSE %]
-                    Nothing is customized yet: this library uses the all-libraries settings.
+    <h1>Themes</h1>
+
+    <div class="page-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Theme</th>
+                    <th>Libraries</th>
+                    <th>Changed from default</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Default theme</td>
+                    <td>All libraries without their own theme</td>
+                    <td></td>
+                    <td class="actions">
+                        <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
+                    </td>
+                </tr>
+                [% FOREACH saved_theme IN themes %]
+                    <tr>
+                        <td>[% saved_theme.name | html %]</td>
+                        <td>[% IF saved_theme.libraries.size %][% saved_theme.libraries.join(', ') | html %][% ELSE %]None[% END %]</td>
+                        <td>[% FOREACH key IN saved_theme.changes %][% INCLUDE setting_label id = key %][% UNLESS loop.last %], [% END %][% END %]</td>
+                        <td class="actions">
+                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
+                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;copy_from=[% saved_theme.id | uri %]"><i class="fa fa-copy" aria-hidden="true"></i> Copy</a>
+                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=delete_confirm&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa fa-trash-can" aria-hidden="true"></i> Delete</a>
+                        </td>
+                    </tr>
                 [% END %]
-            </p>
-            <p>
-                Choose <strong>Customize for this library</strong> on any setting it should change.
-                Settings left on <strong>Inherited from 'All libraries'</strong> keep following the all-libraries
-                settings, including future changes to them.
-            </p>
-            <a class="btn btn-default btn-sm" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure">Back to all libraries</a>
-            [% IF custom.size %]
-                <form method="post" action="/cgi-bin/koha/plugins/run.pl" class="cel-reset">
-                    [% INCLUDE 'csrf-token.inc' %]
-                    <input type="hidden" name="class" value="[% CLASS | html %]" />
-                    <input type="hidden" name="method" value="configure" />
-                    <input type="hidden" name="library" value="[% library | html %]" />
-                    <input type="hidden" name="op" value="cud-reset-library" />
-                    <button type="submit" class="btn btn-default btn-sm">Remove this library's customizations</button>
-                    <span class="cel-reset-confirm" hidden>Remove all customizations for this library?</span>
-                </form>
-            [% END %]
-        </div>
-    [% END %]
+            </tbody>
+        </table>
+    </div>
 
-    <form method="post" action="/cgi-bin/koha/plugins/run.pl" id="cel-settings-form">
-        [% INCLUDE 'csrf-token.inc' %]
-        <input type="hidden" name="class" value="[% CLASS | html %]" />
-        <input type="hidden" name="method" value="configure" />
-        <input type="hidden" name="library" value="[% library | html %]" />
-        <input type="hidden" name="op" value="cud-save" />
-
-        [%# Tabs follow Galadriel's names and order, so its users find things where they expect %]
-        <ul class="nav nav-tabs" id="cel-tabs" role="tablist">
-        [% FOREACH tab IN layout %]
-            <li class="nav-item" role="presentation">
-                <a class="nav-link[% IF loop.first %] active[% END %]" id="cel-tab-[% tab.id | html %]" data-bs-toggle="tab"
-                   href="#cel-pane-[% tab.id | html %]" role="tab" aria-controls="cel-pane-[% tab.id | html %]"
-                   aria-selected="[% loop.first ? 'true' : 'false' %]">[% INCLUDE tab_label id = tab.id %]</a>
-            </li>
-        [% END %]
-        </ul>
-
-        <div class="tab-content">
-        [% FOREACH tab IN layout %]
-            <div class="tab-pane fade[% IF loop.first %] show active[% END %]" id="cel-pane-[% tab.id | html %]"
-                 role="tabpanel" aria-labelledby="cel-tab-[% tab.id | html %]">
-            [% IF tab.has_inherit && tab.id != 'global' && !library %]
-                <p class="hint">These colors follow the Global tab unless you choose "Use a different color".</p>
-            [% END %]
-
-            [% FOREACH group IN tab.groups %]
-                <fieldset class="rows">
-                    [% IF group.id %]<legend>[% INCLUDE group_label id = group.id %]</legend>[% END %]
-                    <ol>
-                    [% FOREACH s IN group.settings %]
-                        [% SET val = values.${s.key} %]
-                        <li>
-                        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]</label>
-
-                        [% IF library %]
-                            [%# Library page: follow all libraries, or set a value just for this library %]
-                            [% SET own = custom.exists(s.key) %]
-                            [% SET v = all_values.${s.key} || all_values.${s.inherits} %]
-                            <div class="cel-choice">
-                                <label><input type="radio" name="[% s.key | html %]_customize" value="" [% UNLESS own %]checked[% END %] />
-                                    Inherited from 'All libraries': [% PROCESS show_value %]</label>
-                                <label><input type="radio" name="[% s.key | html %]_customize" value="1" [% IF own %]checked[% END %] />
-                                    Customize for this library</label>
-                                <div class="cel-control" [% UNLESS own %]hidden[% END %]>[% PROCESS control %]</div>
-                            </div>
-
-                        [% ELSIF s.inherits %]
-                            [%# Colors that fall back to another color unless set: one picker showing the
-                                color in use. Picking a color makes it custom; Reset goes back to inheriting. %]
-                            <span class="cel-inherit-row" data-inherit-color="[% values.${s.inherits} | html %]">
-                                <input type="hidden" name="[% s.key | html %]_override" value="[% val ? 1 : '' %]" class="cel-override-flag" />
-                                [% PROCESS control %]
-                                <span class="cel-inherit-note" [% IF val %]hidden[% END %]>Inherited from [% INCLUDE inherit_source id = s.inherits %]</span>
-                                <span class="cel-custom-note" [% UNLESS val %]hidden[% END %]>
-                                    <button type="button" class="btn btn-link btn-sm cel-reset-color"
-                                            title="Go back to [% INCLUDE inherit_source id = s.inherits %]">
-                                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 3a5 5 0 1 1-4.6 3H1.8A6.5 6.5 0 1 0 3.9 3L2.5 1.6V5.5h3.9L5 4.1A5 5 0 0 1 8 3z"/></svg>
-                                        Reset
-                                    </button>
-                                </span>
-                            </span>
-
-                        [% ELSE %]
-                            [% PROCESS control %]
-                        [% END %]
-                        [% hint = INCLUDE setting_hint id = s.key %][% IF hint %]<div class="hint">[% hint %]</div>[% END %]
-                        </li>
-                    [% END %]
-                    </ol>
-                </fieldset>
-            [% END %]
-            </div>
-        [% END %]
-        </div>
-
+    <h2>Settings</h2>
+    <form method="post" action="[% run | html %]">
+        [% INCLUDE form_fields form_op = 'cud-save_settings' %]
+        <fieldset class="rows">
+            <ol>
+                [% FOREACH s IN switches %]
+                    <li>
+                        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>
+                        <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF s.value %]checked="checked"[% END %] />
+                        [% hint = INCLUDE setting_hint id = s.key %]
+                        [% IF hint %]<div class="hint">[% hint | $raw %]</div>[% END %]
+                    </li>
+                [% END %]
+            </ol>
+        </fieldset>
         <fieldset class="action">
-            <button type="submit" class="btn btn-primary" name="after" value="exit">Save & Exit</button>
-            <button type="submit" class="btn btn-default" name="after" value="continue">Save & continue</button>
+            <input type="submit" class="btn btn-primary" value="Save" />
         </fieldset>
     </form>
 
-</div>
+[% ELSIF op == 'add_form' %]
+    [% IF is_default %]
+        <h1>Edit default theme</h1>
+    [% ELSIF theme_id %]
+        <h1>Edit theme</h1>
+    [% ELSE %]
+        <h1>New theme</h1>
+    [% END %]
 
-<style nonce="[% Koha.CSPNonce | $raw %]">
-    #celebrian-config .tab-content { padding-top: 1rem; }
-    #celebrian-config .cel-library-picker { margin: 1rem 0; }
-    #celebrian-config .cel-library-picker label { font-weight: bold; margin-right: .5em; }
-    #celebrian-config .cel-choice { display: inline-block; vertical-align: top; }
-    #celebrian-config .cel-choice label { float: none; width: auto; display: block; text-align: left; font-weight: normal; margin: 0 0 .25em; }
-    #celebrian-config .cel-choice .cel-control { margin: .25em 0 0 1.5em; }
-    #celebrian-config .cel-swatch { display: inline-block; width: 1.1em; height: 1.1em; border: 1px solid #888; border-radius: 3px; vertical-align: -.2em; }
-    #celebrian-config .cel-library-banner p { margin-bottom: .5em; }
-    #celebrian-config .cel-reset { display: inline; margin-left: .5em; }
-    #celebrian-config .cel-inherit-note, #celebrian-config .cel-custom-note { margin-left: .5em; color: #666; }
-    #celebrian-config .cel-reset-color { padding: 0; vertical-align: baseline; }
-    #celebrian-config .cel-inherit-row input[type=color] { vertical-align: middle; }
-    #celebrian-config .cel-library-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 1.5rem; }
-    #celebrian-config .cel-library-picker label { font-size: 1.5rem; font-weight: bold; margin: 0; }
-    #celebrian-config .cel-library-picker select { width: auto; min-width: 22rem; font-size: 1.25rem; }
-    #celebrian-config .cel-reset-color { padding: 0; vertical-align: baseline; text-decoration: none; }
-    #celebrian-config .cel-reset-color svg { vertical-align: -2px; }
-</style>
-<script nonce="[% Koha.CSPNonce | $raw %]">
-    // Inline event handlers (onchange=, onclick=) can't carry a CSP nonce,
-    // so every handler on this page is attached here instead.
+    <form method="post" action="[% run | html %]" id="theme_form">
+        [% INCLUDE form_fields form_op = 'cud-save' %]
+        <input type="hidden" name="theme_id" value="[% theme_id | html %]" />
 
-    // Library picker: switch library as soon as one is chosen.
-    var picker = document.getElementById('cel-library');
-    if (picker) {
-        picker.addEventListener('change', function () {
-            picker.form.submit();
-        });
-    }
-    // Library page: confirm before removing a library's customizations.
-    var reset = document.querySelector('#celebrian-config .cel-reset');
-    if (reset) {
-        reset.addEventListener('submit', function (e) {
-            // The question is in the page, not here, so it can be translated
-            if (!confirm(reset.querySelector('.cel-reset-confirm').textContent)) {
-                e.preventDefault();
-            }
-        });
-    }
+        <fieldset class="rows">
+            <ol>
+                [% UNLESS is_default %]
+                    <li>
+                        <label for="theme_name" class="required">Theme name:</label>
+                        <input type="text" id="theme_name" name="theme_name" size="40" maxlength="100" value="[% name | html %]" class="required" required="required" />
+                        <span class="required">Required</span>
+                    </li>
+                [% END %]
+                [% FOREACH group IN layout.first.groups %]
+                    [% FOREACH s IN group.settings %][% INCLUDE setting_row %][% END %]
+                [% END %]
+                [% UNLESS is_default %]
+                    <li>
+                        <label for="libraries">Libraries:</label>
+                        <select id="libraries" name="libraries" multiple="multiple" size="10">
+                            [% FOREACH lib IN libraries %]
+                                <option value="[% lib.code | html %]" [% IF lib.selected %]selected="selected"[% END %]>
+                                    [%- lib.name | html %][% IF lib.other_theme %] (uses [% lib.other_theme | html %])[% END -%]
+                                </option>
+                            [% END %]
+                        </select>
+                        <div class="hint">A library uses one theme. Selecting it here removes it from the theme it uses now. Libraries not selected in any theme use the default theme.</div>
+                    </li>
+                [% END %]
+            </ol>
+        </fieldset>
 
-    // (The saved value comes from the choice; a hidden input is ignored.)
-    document.querySelectorAll('#celebrian-config .cel-choice').forEach(function (choice) {
-        var control = choice.querySelector('.cel-control');
-        choice.querySelectorAll('input[type=radio]').forEach(function (radio) {
-            radio.addEventListener('change', function () {
-                control.hidden = radio.value !== '1';
+        [%# Tabs follow Galadriel's names and order, so its users find things where they expect %]
+        [% WRAPPER tabs id = "theme_tabs" %]
+            [% WRAPPER tabs_nav %]
+                [% FOREACH tab IN layout %]
+                    [% NEXT IF loop.first %]
+                    [% WRAPPER tab_item tabname = tab.id, bt_active = ( loop.index == 1 ) %]<span>[% INCLUDE tab_label id = tab.id %]</span>[% END %]
+                [% END %]
+            [% END %]
+            [% WRAPPER tab_panels %]
+                [% FOREACH tab IN layout %]
+                    [% NEXT IF loop.first %]
+                    [% WRAPPER tab_panel tabname = tab.id, bt_active = ( loop.index == 1 ) %]
+                        [% FOREACH group IN tab.groups %]
+                            <fieldset class="rows">
+                                <legend>[% INCLUDE group_label id = group.id %]</legend>
+                                <ol>
+                                    [% FOREACH s IN group.settings %][% INCLUDE setting_row %][% END %]
+                                </ol>
+                            </fieldset>
+                        [% END %]
+                    [% END %]
+                [% END %]
+            [% END %]
+        [% END %]
+
+        <fieldset class="action">
+            <input type="submit" class="btn btn-primary" value="Save" />
+            <button type="submit" class="btn btn-default" name="continue" value="1">Save and continue editing</button>
+            <a class="cancel" href="[% page | $raw %]">Cancel</a>
+        </fieldset>
+    </form>
+
+    <script nonce="[% Koha.CSPNonce | $raw %]">
+        // Koha loads Bootstrap after this script, so wait for the page.
+        document.addEventListener("DOMContentLoaded", function () {
+            var form = document.getElementById("theme_form");
+            var rows = {};
+            form.querySelectorAll("li[data-setting]").forEach(function (row) {
+                rows[row.dataset.setting] = row;
             });
-        });
-    });
-    // Color swatches: set from data-color, since inline style attributes may be blocked by CSP.
-    document.querySelectorAll('#celebrian-config .cel-swatch[data-color]').forEach(function (swatch) {
-        swatch.style.backgroundColor = swatch.getAttribute('data-color');
-    });
 
-    // Colors that inherit: picking a color makes it custom; Reset goes back to inheriting.
-    document.querySelectorAll('#celebrian-config .cel-inherit-row').forEach(function (row) {
-        var picker = row.querySelector('input[type=color]');
-        var flag   = row.querySelector('.cel-override-flag');
-        var inheritNote = row.querySelector('.cel-inherit-note');
-        var customNote  = row.querySelector('.cel-custom-note');
-        function show(custom) {
-            flag.value = custom ? '1' : '';
-            inheritNote.hidden = custom;
-            customNote.hidden = !custom;
-        }
-        picker.addEventListener('input', function () { show(true); });
-        row.querySelector('.cel-reset-color').addEventListener('click', function () {
-            picker.value = row.getAttribute('data-inherit-color');
-            show(false);
-        });
-    });
+            function input(row) {
+                return row.querySelector("[name='" + row.dataset.setting + "']");
+            }
+            function usesDefault(row) {
+                var box = row.querySelector(".use-default");
+                return box && box.checked;
+            }
 
-    // Save and exit or Save and continue logic
-    var settingsForm = document.getElementById('cel-settings-form');
-    document.querySelectorAll('#cel-tabs [data-bs-toggle=tab]').forEach(function (link) {
-        link.addEventListener('shown.bs.tab', function () {
-            settingsForm.setAttribute('action', settingsForm.getAttribute('action').split('#')[0] + link.getAttribute('href'));
+            // WCAG contrast. readableOn matches _readable_on in Celebrian.pm.
+            function luminance(hex) {
+                var c = [1, 3, 5].map(function (i) {
+                    var v = parseInt(hex.substr(i, 2), 16) / 255;
+                    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+                });
+                return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+            }
+            function contrast(a, b) {
+                var x = luminance(a), y = luminance(b);
+                return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+            }
+            function readableOn(hex) {
+                return contrast(hex, "#ffffff") >= contrast(hex, "#1f2328") ? "#ffffff" : "#1f2328";
+            }
+
+            // Show what each default works out to, then update the badges.
+            function refresh() {
+                Object.keys(rows).forEach(function (key) {
+                    var row = rows[key];
+                    if (usesDefault(row)) {
+                        var value = row.dataset.default;
+                        if (value === "" && row.dataset.follows) {
+                            var primary = input(rows.color_primary).value;
+                            value = row.dataset.follows === "on_primary" ? readableOn(primary) : primary;
+                        }
+                        input(row).value = value;
+                    }
+                    var code = row.querySelector(".color-code");
+                    if (code) code.value = input(row).value;
+                });
+                form.querySelectorAll("[data-contrast]").forEach(function (badge) {
+                    var color = input(badge.closest("li")).value;
+                    var other = badge.dataset.contrast === "auto" ? readableOn(color) : input(rows[badge.dataset.contrast]).value;
+                    var ratio = contrast(color, other);
+                    var ok = ratio >= 4.5;
+                    badge.querySelector(".contrast-ratio").textContent = (Math.floor(ratio * 10) / 10).toFixed(1);
+                    badge.querySelector(".contrast-low").hidden = ok;
+                    badge.classList.toggle("text-bg-success", ok);
+                    badge.classList.toggle("text-bg-danger", !ok);
+                    badge.hidden = false;
+                });
+            }
+
+            // Changing a value unticks "Use default"; ticking it puts the default back.
+            form.addEventListener("input", function (e) {
+                var row = e.target.closest("li[data-setting]");
+                if (!row) return;
+                if (e.target.classList.contains("color-code")) {
+                    if (!/^#[0-9a-f]{6}$/i.test(e.target.value)) return;
+                    input(row).value = e.target.value;
+                }
+                var box = row.querySelector(".use-default");
+                if (box && e.target !== box) box.checked = false;
+                refresh();
+            });
+            // An unfinished color code goes back to the color in use.
+            form.addEventListener("change", refresh);
+
+            function openTab(hash) {
+                var link = document.querySelector("#theme_tabs a[href='" + hash + "']");
+                if (link) link.click();
+            }
+
+            // Open the tab holding a field the browser rejects, or it can't be seen.
+            form.addEventListener("invalid", function (e) {
+                var pane = e.target.closest(".tab-pane");
+                if (pane) openTab("#" + pane.id);
+            }, true);
+
+            // Keep the open tab after "Save and continue editing".
+            document.getElementById("theme_tabs").addEventListener("shown.bs.tab", function (e) {
+                form.setAttribute("action", form.getAttribute("action").split("#")[0] + e.target.getAttribute("href"));
+            });
+            if (/^#\w+$/.test(location.hash)) openTab(location.hash);
+
+            refresh();
         });
-    });
-    // Koha loads Bootstrap after this script, so wait for the page before switching tabs
-    document.addEventListener('DOMContentLoaded', function () {
-        var openTab = location.hash && document.querySelector('#cel-tabs [href="' + location.hash + '"]');
-        if (openTab) {
-            openTab.click();
-        }
-    });
-</script>
+    </script>
+
+[% ELSIF op == 'delete_confirm' %]
+    <div class="alert alert-warning">
+        <h1>Delete theme "[% saved_theme.name | html %]"?</h1>
+        [% IF saved_theme.libraries.size %]
+            <p>These libraries will use the default theme: [% saved_theme.libraries.join(', ') | html %]</p>
+        [% END %]
+        <form method="post" action="[% run | html %]">
+            [% INCLUDE form_fields form_op = 'cud-delete' %]
+            <input type="hidden" name="theme_id" value="[% saved_theme.id | html %]" />
+            <button type="submit" class="btn btn-default approve"><i class="fa fa-fw fa-check"></i> Yes, delete</button>
+        </form>
+        <form method="get" action="[% run | html %]">
+            <input type="hidden" name="class" value="[% CLASS | html %]" />
+            <input type="hidden" name="method" value="configure" />
+            <button type="submit" class="btn btn-default deny"><i class="fa fa-fw fa-times"></i> No, do not delete</button>
+        </form>
+    </div>
+[% END %]
 
 [% END %]

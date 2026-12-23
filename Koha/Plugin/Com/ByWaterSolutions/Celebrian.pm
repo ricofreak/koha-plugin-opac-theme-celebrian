@@ -5,25 +5,24 @@ use utf8;
 
 use base qw(Koha::Plugins::Base);
 
+use CGI;
 use JSON qw(to_json from_json);
 use File::Basename qw(dirname);
 use C4::Context;
 use Koha::Libraries;
 
-our $VERSION = "0.0.1";
+our $VERSION = "0.0.2";
 
 our $metadata = {
     name            => 'Celebrían',
     author          => 'Lucas Gass, ByWater Solutions',
     description     => 'Koha OPAC theme and components',
     date_authored   => '2026-10-03',
-    date_updated    => '2026-10-03',
+    date_updated    => '2026-12-23',
     minimum_version => '25.05',
     maximum_version => undef,
     version         => $VERSION,
 };
-
-our $SETTINGS_VERSION = 1;    # bump when settings change shape; migrate in upgrade()
 
 # Config page tabs, named and ordered like Galadriel's so its users find
 # things where they expect them. A tab only shows once it has settings.
@@ -38,22 +37,26 @@ our %FONT_STACKS = (
 );
 our @FONT_OPTIONS = map { [$_] } qw( theme system serif humanist mono );
 
+# contrast: the setting this color is read against, for the contrast badge on
+# the config page. 'auto' means the automatic black or white text.
 our @SETTINGS = (
 
-    # Global tab
-    { key => 'theme_enabled',      tab => 'global', group => 'celebrian', type => 'boolean', default => 0, global => 1 },
-    { key => 'components_enabled', tab => 'global', group => 'celebrian', type => 'boolean', default => 0, global => 1 },
-    { key => 'layout_theme',       tab => 'global', group => 'celebrian', type => 'select',  default => 'none', options => \&_theme_options },
+    # Plugin-wide switches, on the themes list page rather than in a theme
+    { key => 'theme_enabled',      type => 'boolean', default => 0, global => 1 },
 
+    # Shown above the tabs, next to the theme's name
+    { key => 'layout_theme', tab => 'theme', type => 'select', default => 'none', options => \&_theme_options },
+
+    # Global tab
     { key => 'logo_url',    tab => 'global', group => 'logo', type => 'url',    default => '' },
     { key => 'logo_height', tab => 'global', group => 'logo', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
     { key => 'logo_width',  tab => 'global', group => 'logo', type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
 
-    { key => 'color_primary',    tab => 'global', group => 'colors', type => 'color', default => '#2b5c8a', token => '--cel-primary' },
-    { key => 'color_accent',     tab => 'global', group => 'colors', type => 'color', default => '#c8702a', token => '--cel-accent' },
-    { key => 'color_text',       tab => 'global', group => 'colors', type => 'color', default => '#1f2328', token => '--cel-text' },
-    { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg' },
-    { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary' },
+    { key => 'color_primary',    tab => 'global', group => 'colors', type => 'color', default => '#2b5c8a', token => '--cel-primary', contrast => 'auto' },
+    { key => 'color_accent',     tab => 'global', group => 'colors', type => 'color', default => '#c8702a', token => '--cel-accent', contrast => 'auto' },
+    { key => 'color_text',       tab => 'global', group => 'colors', type => 'color', default => '#1f2328', token => '--cel-text', contrast => 'color_background' },
+    { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg', contrast => 'color_text' },
+    { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary', contrast => 'color_background' },
 
     { key => 'font_body',    tab => 'global', group => 'typography', type => 'select', default => 'theme', options => \@FONT_OPTIONS,
       token => '--cel-font-body', font => '--cel-theme-font-body' },
@@ -65,11 +68,11 @@ our @SETTINGS = (
     { key => 'radius', tab => 'global', group => 'general', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
 
     # Area overrides. Empty value = inherit from the Global tab.
-    { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
-    { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
+    { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary', contrast => 'header_text' },
+    { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary', contrast => 'header_bg' },
 
-    { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary' },
-    { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary' },
+    { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary', contrast => 'footer_text' },
+    { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary', contrast => 'footer_bg' },
 );
 
 our %SETTING = map { $_->{key} => $_ } @SETTINGS;
@@ -80,10 +83,6 @@ our %DERIVED = (
     on_primary => { token => '--cel-on-primary' },
     on_accent  => { token => '--cel-on-accent' },
 );
-
-# ---------------------------------------------------------------------------
-# Plugin basics
-# ---------------------------------------------------------------------------
 
 sub new {
     my ( $class, $args ) = @_;
@@ -97,16 +96,6 @@ sub install {
     return 1;
 }
 
-# Runs when the plugin version changes. Migrate saved settings here when
-# $SETTINGS_VERSION goes up.
-sub upgrade {
-    my ( $self, $args ) = @_;
-    $self->store_data( { settings_version => $SETTINGS_VERSION } );
-    return 1;
-}
-
-# Celebrían only ever writes its own plugin_data, so there is nothing
-# outside the plugin to clean up.
 sub uninstall {
     my ( $self, $args ) = @_;
     return 1;
@@ -116,31 +105,45 @@ sub uninstall {
 # Settings
 # ---------------------------------------------------------------------------
 
-# Saved settings, cleaned, with defaults filled in for anything not saved yet.
-# With a branchcode: the all-libraries values with that library's
-# customizations laid on top.
+# The default theme is stored as 'settings' and covers every library. Other
+# themes store only what they change from it.
+
+# A theme's settings, cleaned: Celebrían's own defaults, then the default
+# theme, then the given theme's changes.
 sub settings {
-    my ( $self, $branch ) = @_;
+    my ( $self, $theme ) = @_;
     my %values = map { $_->{key} => $_->{default} } @SETTINGS;
 
-    my @layers = ( eval { from_json( $self->retrieve_data('settings') // '{}' ) } || {} );
-    push @layers, $self->branch_overrides->{$branch} || {} if $branch;
-
-    for my $layer (@layers) {
-        for my $s (@SETTINGS) {
-            next unless exists $layer->{ $s->{key} };
-            next if $s->{global} && $layer != $layers[0];
-            $values{ $s->{key} } = _clean_setting( $s, $layer->{ $s->{key} } );
-        }
+    my $default = $self->_saved_settings;
+    my $changes = $theme ? $theme->{settings} : {};
+    for my $s (@SETTINGS) {
+        my $key = $s->{key};
+        $values{$key} = _clean_setting( $s, $default->{$key} ) if exists $default->{$key};
+        $values{$key} = _clean_setting( $s, $changes->{$key} ) if exists $changes->{$key} && !$s->{global};
     }
     return \%values;
 }
 
-# { BRANCHCODE => { key => value, ... }, ... }, only the customized keys.
-sub branch_overrides {
+sub _saved_settings {
     my ($self) = @_;
-    my $overrides = eval { from_json( $self->retrieve_data('branch_settings') // '{}' ) };
-    return ref $overrides eq 'HASH' ? $overrides : {};
+    my $saved = eval { from_json( $self->retrieve_data('settings') // '{}' ) };
+    return ref $saved eq 'HASH' ? $saved : {};
+}
+
+# { id => { name => ..., libraries => [branchcodes], settings => { key => value } } }
+sub themes {
+    my ($self) = @_;
+    my $themes = eval { from_json( $self->retrieve_data('themes') // '{}' ) };
+    return ref $themes eq 'HASH' ? $themes : {};
+}
+
+# The theme a library uses, or undef for the default theme.
+sub _theme_for_library {
+    my ( $themes, $branch ) = @_;
+    for my $id ( sort { $a <=> $b } keys %$themes ) {
+        return $themes->{$id} if grep { $_ eq $branch } @{ $themes->{$id}{libraries} };
+    }
+    return;
 }
 
 # The library the OPAC is showing, by the same rule Koha uses for
@@ -151,96 +154,155 @@ sub _current_branch {
     return $branch =~ /^[A-Za-z0-9_-]+$/ ? $branch : '';
 }
 
-# ---------------------------------------------------------------------------
-# Config page
-# ---------------------------------------------------------------------------
-
 sub configure {
     my ( $self, $args ) = @_;
     my $cgi = $self->{cgi};
     my $op  = $cgi->param('op') // '';
-    my $saved;
+    my $id  = $cgi->param('theme_id') // '';    # a number, 'default', or '' for a new theme
 
-    # Which library is being edited; '' means all libraries.
-    my $branch = $cgi->param('library') // '';
-    $branch = '' unless $branch && Koha::Libraries->find($branch);
+    my $themes = $self->themes;
+    return $self->_back( { message => 'not_found' } )
+        if $id ne '' && $id ne 'default' && !$themes->{$id};
 
     # Koha CSRF: POSTs must send op=cud-* plus the csrf token.
-    if ( $op eq 'cud-save' && !$branch ) {
-        my %new;
-        for my $s (@SETTINGS) {
-            my $raw = $cgi->param( $s->{key} );
-            # Overrides only count when their "override" box is checked.
-            $raw = '' if $s->{inherits} && !$cgi->param( $s->{key} . '_override' );
-            $new{ $s->{key} } = _clean_setting( $s, $raw );
-        }
-        $self->store_data(
+    if ( $op eq 'cud-save_settings' ) {
+        my $settings = $self->_saved_settings;
+        $settings->{ $_->{key} } = _clean_setting( $_, scalar $cgi->param( $_->{key} ) ) for grep { $_->{global} } @SETTINGS;
+        $self->store_data( { settings => to_json($settings) } );
+        return $self->_back( { message => 'settings_saved' } );
+    }
+    if ( $op eq 'cud-save' ) {
+        my $saved_id = $self->_save_theme( $id, $themes )
+            or return $self->_back( { message => 'name_required' } );
+        return $self->_back(
             {
-                settings         => to_json( \%new ),
-                settings_version => $SETTINGS_VERSION,
+                message => 'theme_saved',
+                $cgi->param('continue') ? ( op => 'add_form', theme_id => $saved_id ) : (),
             }
         );
-        $saved = 'all';
     }
-    elsif ( $op eq 'cud-save' && $branch ) {
-        # Only settings whose "Customize" box is ticked are stored for the
-        # library; everything else keeps following the all-libraries value.
-        my %custom;
-        for my $s ( grep { !$_->{global} } @SETTINGS ) {
-            next unless $cgi->param( $s->{key} . '_customize' );
-            $custom{ $s->{key} } = _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
-        }
-        my $all = $self->branch_overrides;
-        if (%custom) { $all->{$branch} = \%custom } else { delete $all->{$branch} }
-        $self->store_data( { branch_settings => to_json($all) } );
-        $saved = 'library';
-    }
-    elsif ( $op eq 'cud-reset-library' && $branch ) {
-        my $all = $self->branch_overrides;
-        delete $all->{$branch};
-        $self->store_data( { branch_settings => to_json($all) } );
-        $saved = 'reset';
+    if ( $op eq 'cud-delete' && $themes->{$id} ) {
+        delete $themes->{$id};
+        $self->store_data( { themes => to_json($themes) } );
+        return $self->_back( { message => 'theme_deleted' } );
     }
 
-    # "Save & Exit" goes back to the plugins page; "Save & continue" stays here
-    return $self->go_home
-        if $op eq 'cud-save' && ( $cgi->param('after') // '' ) eq 'exit';
-
-    my $overrides = $self->branch_overrides;
-    my @libraries = map {
-        {
-            code       => $_->branchcode,
-            name       => $_->branchname,
-            customized => exists $overrides->{ $_->branchcode } ? 1 : 0,
-        }
-    } Koha::Libraries->search( {}, { order_by => 'branchname' } )->as_list;
-
-    my $values   = $self->settings($branch);
-    # On a library's page: what each setting is for all libraries, shown as
-    # "Same as all libraries: ..."
-    my $all_values = $branch ? $self->settings : $values;
     my $template = $self->get_template( { file => 'configure.tt' } );
-    $template->param(
-        layout    => _config_layout($branch),
-        all_values => { %$all_values, %{ _derived_values($all_values) } },
-        values    => { %$values, %{ _derived_values($values) } },
-        library   => $branch,
-        custom    => $branch ? ( $overrides->{$branch} || {} ) : {},
-        libraries => \@libraries,
-        saved     => $saved,
-    );
+    $template->param( message => scalar $cgi->param('message') );
+
+    if ( $op eq 'add_form' ) {
+        my $copy  = $cgi->param('copy_from') // '';
+        my $theme = $themes->{$id} || $themes->{$copy};
+        my $is_default = $id eq 'default';
+        $template->param(
+            op         => 'add_form',
+            theme_id   => $id,
+            is_default => $is_default,
+            name       => $themes->{$id} ? $theme->{name} : '',
+            copied     => $copy ne '' ? 1 : 0,
+            libraries  => $is_default ? [] : _library_choices( $id, $themes ),
+            layout     => $self->_config_layout( $theme, $is_default ),
+        );
+    }
+    elsif ( $op eq 'delete_confirm' && $themes->{$id} ) {
+        $template->param( op => 'delete_confirm', saved_theme => _theme_summary( $id, $themes->{$id} ) );
+    }
+    else {
+        my $values = $self->settings;
+        $template->param(
+            op     => 'list',
+            themes => [
+                map { _theme_summary( $_, $themes->{$_} ) }
+                sort { lc $themes->{$a}{name} cmp lc $themes->{$b}{name} || $a <=> $b } keys %$themes
+            ],
+            switches => [ map { { key => $_->{key}, value => $values->{ $_->{key} } } } grep { $_->{global} } @SETTINGS ],
+        );
+    }
     $self->output_html( $template->output() );
 }
 
-# ---------------------------------------------------------------------------
-# OPAC hooks. Built on each page view: two small plugin_data reads and one
-# small file read, so there's no cache to keep in sync. Edits to the config
-# page or to celebrian.css show up on the next page load.
-# ---------------------------------------------------------------------------
+sub _back {
+    my ( $self, $params ) = @_;
+    my %query = ( class => ref $self, method => 'configure', %$params );
+    my $query = join '&', map { "$_=" . CGI::escape( $query{$_} ) } sort keys %query;
+    print $self->{cgi}->redirect("/cgi-bin/koha/plugins/run.pl?$query");
+    return;
+}
+
+sub _save_theme {
+    my ( $self, $id, $themes ) = @_;
+    my $cgi = $self->{cgi};
+
+    # "Use default" ticked: the theme stores nothing for that setting. In the
+    # default theme, only colors that follow another color have the box.
+    my %new;
+    for my $s ( grep { !$_->{global} } @SETTINGS ) {
+        my $use_default = $cgi->param("$s->{key}_default");
+        if ( $id eq 'default' ) {
+            $new{ $s->{key} } = $use_default && $s->{inherits} ? '' : _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
+        }
+        elsif ( !$use_default && defined $cgi->param( $s->{key} ) ) {
+            $new{ $s->{key} } = _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
+        }
+    }
+
+    if ( $id eq 'default' ) {
+        my $settings = { %{ $self->_saved_settings }, %new };
+        $self->store_data( { settings => to_json($settings) } );
+        return $id;
+    }
+
+    my $name = $cgi->param('theme_name') // '';
+    $name =~ s/^\s+|\s+$//g;
+    return if $name eq '';
+
+    my %picked = map { $_ => 1 } grep { Koha::Libraries->find($_) } $cgi->multi_param('libraries');
+
+    # A library uses one theme, so picking it here takes it off any other.
+    for my $other ( values %$themes ) {
+        $other->{libraries} = [ grep { !$picked{$_} } @{ $other->{libraries} } ];
+    }
+
+    if ( $id eq '' ) {
+        my ($last) = sort { $b <=> $a } keys %$themes;
+        $id = ( $last // 0 ) + 1;
+    }
+    $themes->{$id} = { name => substr( $name, 0, 100 ), libraries => [ sort keys %picked ], settings => \%new };
+    $self->store_data( { themes => to_json($themes) } );
+    return $id;
+}
+
+# What the list and delete pages show about a theme.
+sub _theme_summary {
+    my ( $id, $theme ) = @_;
+    return {
+        id        => $id,
+        name      => $theme->{name},
+        libraries => [ map { my $l = Koha::Libraries->find($_); $l ? $l->branchname : () } @{ $theme->{libraries} } ],
+        changes   => [ grep { exists $theme->{settings}{$_} } map { $_->{key} } @SETTINGS ],
+    };
+}
+
+sub _library_choices {
+    my ( $id, $themes ) = @_;
+    my $this = $themes->{$id};
+    return [
+        map {
+            my $current = _theme_for_library( $themes, $_->branchcode );
+            my $mine    = $this && $current && $current == $this;
+            {
+                code        => $_->branchcode,
+                name        => $_->branchname,
+                selected    => $mine ? 1 : 0,
+                other_theme => $current && !$mine ? $current->{name} : '',
+            }
+        } Koha::Libraries->search( {}, { order_by => 'branchname' } )->as_list
+    ];
+}
 
 sub opac_head {
     my ($self) = @_;
-    my $values = $self->settings( _current_branch() );
+    my $values = $self->settings( _theme_for_library( $self->themes, _current_branch() ) );
     return '' unless $values->{theme_enabled};
 
     my $css = _css_tokens($values);
@@ -276,7 +338,6 @@ sub opac_head {
          . ( $theme ? qq{<style id="celebrian-layout-theme"$attr>\n$theme\n</style>\n} : '' );
 }
 
-# CSS file contents, safe to put inside a <style> element.
 sub _inline {
     my ($css) = @_;
     $css //= '';
@@ -284,8 +345,6 @@ sub _inline {
     return $css;
 }
 
-# Every themes/<id>.css file, named by the "Name:" line in its header
-# comment. Adding a theme means adding a file; no code changes.
 our $THEME_DIR = dirname(__FILE__) . '/Celebrian/themes';
 
 sub _theme_options {
@@ -305,9 +364,6 @@ sub _theme_options {
     return \@options;
 }
 
-# :where() gives the token block zero specificity, so a library's own
-# :root { --cel-... } in OPACUserCSS still wins even though plugin output
-# loads after it.
 sub _css_tokens {
     my ($values) = @_;
     my @lines;
@@ -340,7 +396,6 @@ sub _derived_values {
     };
 }
 
-# White or near-black, whichever has more contrast against $hex (WCAG luminance).
 sub _readable_on {
     my ($hex) = @_;
     my @c = map { hex($_) / 255 } ( $hex // '#000000' ) =~ /^#(..)(..)(..)$/;
@@ -351,7 +406,6 @@ sub _readable_on {
     return ( 1.05 / ( $L + 0.05 ) ) >= ( ( $L + 0.05 ) / ( $dark + 0.05 ) ) ? '#ffffff' : '#1f2328';
 }
 
-# A safe value for one setting; falls back to the default when input is bad.
 sub _clean_setting {
     my ( $s, $raw ) = @_;
     $raw = '' unless defined $raw;
@@ -382,20 +436,20 @@ sub _clean_setting {
     return $raw;
 }
 
-# A select's choices; themes are looked up from disk each time.
 sub _options {
     my ($s) = @_;
     return ref $s->{options} eq 'CODE' ? $s->{options}->() : $s->{options};
 }
 
-# Tabs -> groups -> settings, in order, for configure.tt. On a library's
-# page, settings that apply to all libraries are left out, along with any
-# tab they leave empty.
 sub _config_layout {
-    my ($library) = @_;
+    my ( $self, $theme, $is_default ) = @_;
+    my $values   = $self->settings($theme);
+    my $defaults = $self->settings;
+    my $derived  = _derived_values($values);
+
     my @out;
-    for my $tab (@TABS) {
-        my @items = grep { $_->{tab} eq $tab && !( $library && $_->{global} ) } @SETTINGS;
+    for my $tab ( 'theme', @TABS ) {
+        my @items = grep { !$_->{global} && $_->{tab} eq $tab } @SETTINGS;
         next unless @items;
         my ( @groups, %group );
         for my $s (@items) {
@@ -404,17 +458,20 @@ sub _config_layout {
                 $group{$g} = { id => $g, settings => [] };
                 push @groups, $group{$g};
             }
-            my %item = %$s;
-            $item{options} = _options($s) if $s->{options};
+            my $key   = $s->{key};
+            my %item  = %$s;
+            my $value = $values->{$key};
+            $item{options}     = _options($s) if $s->{options};
+            $item{has_default} = !$is_default || $s->{inherits} ? 1 : 0;
+            $item{default}     = $is_default ? '' : $defaults->{$key};
+            $item{is_default}  = $is_default ? $value eq '' : !( $theme && exists $theme->{settings}{$key} );
+            $item{value}       = $value eq '' && $s->{inherits} ? $values->{ $s->{inherits} } // $derived->{ $s->{inherits} } : $value;
             push @{ $group{$g}{settings} }, \%item;
         }
-        push @out, {
-            id          => $tab,
-            groups      => \@groups,
-            has_inherit => ( grep { $_->{inherits} } @items ) ? 1 : 0,
-        };
+        push @out, { id => $tab, groups => \@groups };
     }
     return \@out;
 }
 
 1;
+
