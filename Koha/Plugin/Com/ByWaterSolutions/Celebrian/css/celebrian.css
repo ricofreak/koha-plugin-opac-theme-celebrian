@@ -1,3 +1,16 @@
+:where(:root) {
+    --cel-stack-system:   system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cel-stack-serif:    Georgia, "Times New Roman", serif;
+    --cel-stack-humanist: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+    --cel-stack-mono:     ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --cel-link:        var(--cel-primary);
+    --cel-header-bg:   var(--cel-primary);
+    --cel-header-text: var(--cel-on-primary);
+    --cel-footer-bg:   var(--cel-primary);
+    --cel-footer-text: var(--cel-on-primary);
+}
+
 :root {
     --cel-primary-strong: color-mix(in srgb, var(--cel-primary) 82%, black);
     --cel-primary-soft:   color-mix(in srgb, var(--cel-primary) 10%, var(--cel-bg));

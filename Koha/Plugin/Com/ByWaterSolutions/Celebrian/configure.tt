@@ -1,5 +1,6 @@
 [% USE raw %]
 [% USE Koha %]
+[% USE Branches %]
 [% PROCESS 'html_helpers.inc' %]
 [% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
 
@@ -164,7 +165,6 @@
                 <tr>
                     <th>Theme</th>
                     <th>Libraries</th>
-                    <th>Changed from default</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -172,7 +172,6 @@
                 <tr>
                     <td>Default theme</td>
                     <td>All libraries without their own theme</td>
-                    <td></td>
                     <td class="actions">
                         <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                     </td>
@@ -180,8 +179,7 @@
                 [% FOREACH saved_theme IN themes %]
                     <tr>
                         <td>[% saved_theme.name | html %]</td>
-                        <td>[% IF saved_theme.libraries.size %][% saved_theme.libraries.join(', ') | html %][% ELSE %]None[% END %]</td>
-                        <td>[% FOREACH key IN saved_theme.changes %][% INCLUDE setting_label id = key %][% UNLESS loop.last %], [% END %][% END %]</td>
+                        <td>[% IF saved_theme.libraries.size %][% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %][% ELSE %]None[% END %]</td>
                         <td class="actions">
                             <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                             <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;copy_from=[% saved_theme.id | uri %]"><i class="fa fa-copy" aria-hidden="true"></i> Copy</a>
@@ -387,7 +385,7 @@
     <div class="alert alert-warning">
         <h1>Delete theme "[% saved_theme.name | html %]"?</h1>
         [% IF saved_theme.libraries.size %]
-            <p>These libraries will use the default theme: [% saved_theme.libraries.join(', ') | html %]</p>
+            <p>These libraries will use the default theme: [% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %]</p>
         [% END %]
         <form method="post" action="[% run | html %]">
             [% INCLUDE form_fields form_op = 'cud-delete' %]

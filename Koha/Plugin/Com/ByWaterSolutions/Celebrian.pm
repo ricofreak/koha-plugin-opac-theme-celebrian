@@ -24,21 +24,6 @@ our $metadata = {
     version         => $VERSION,
 };
 
-# Config page tabs, named and ordered like Galadriel's so its users find
-# things where they expect them. A tab only shows once it has settings.
-our @TABS = qw( global navbar search moresearch login breadcrumb results online advsearch footer );
-
-# Fixed font stacks, so nothing typed by a user ends up inside a <style> block.
-our %FONT_STACKS = (
-    system   => q{system-ui, -apple-system, "Segoe UI", Roboto, sans-serif},
-    serif    => q{Georgia, "Times New Roman", serif},
-    humanist => q{"Gill Sans", "Gill Sans MT", Calibri, sans-serif},
-    mono     => q{ui-monospace, "SFMono-Regular", Menlo, monospace},
-);
-our @FONT_OPTIONS = map { [$_] } qw( theme system serif humanist mono );
-
-# contrast: the setting this color is read against, for the contrast badge on
-# the config page. 'auto' means the automatic black or white text.
 our @SETTINGS = (
 
     # Plugin-wide switches, on the themes list page rather than in a theme
@@ -58,9 +43,11 @@ our @SETTINGS = (
     { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg', contrast => 'color_text' },
     { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary', contrast => 'color_background' },
 
-    { key => 'font_body',    tab => 'global', group => 'typography', type => 'select', default => 'theme', options => \@FONT_OPTIONS,
+    { key => 'font_body',    tab => 'global', group => 'typography', type => 'select', default => 'theme',
+      options => [ map { [$_] } qw( theme system serif humanist mono ) ],
       token => '--cel-font-body', font => '--cel-theme-font-body' },
-    { key => 'font_heading', tab => 'global', group => 'typography', type => 'select', default => 'theme', options => \@FONT_OPTIONS,
+    { key => 'font_heading', tab => 'global', group => 'typography', type => 'select', default => 'theme',
+      options => [ map { [$_] } qw( theme system serif humanist mono ) ],
       token => '--cel-font-heading', font => '--cel-theme-font-heading' },
     { key => 'text_size',    tab => 'global', group => 'typography', type => 'number', default => 100, min => 80, max => 150, unit => '%',
       token => '--cel-text-size' },
@@ -73,15 +60,6 @@ our @SETTINGS = (
 
     { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary', contrast => 'footer_text' },
     { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary', contrast => 'footer_bg' },
-);
-
-our %SETTING = map { $_->{key} => $_ } @SETTINGS;
-
-# Values Celebrían works out for itself. Settings can inherit from these
-# like any other setting, but they never appear on the config page.
-our %DERIVED = (
-    on_primary => { token => '--cel-on-primary' },
-    on_accent  => { token => '--cel-on-accent' },
 );
 
 sub new {
@@ -101,15 +79,6 @@ sub uninstall {
     return 1;
 }
 
-# ---------------------------------------------------------------------------
-# Settings
-# ---------------------------------------------------------------------------
-
-# The default theme is stored as 'settings' and covers every library. Other
-# themes store only what they change from it.
-
-# A theme's settings, cleaned: Celebrían's own defaults, then the default
-# theme, then the given theme's changes.
 sub settings {
     my ( $self, $theme ) = @_;
     my %values = map { $_->{key} => $_->{default} } @SETTINGS;
@@ -130,14 +99,12 @@ sub _saved_settings {
     return ref $saved eq 'HASH' ? $saved : {};
 }
 
-# { id => { name => ..., libraries => [branchcodes], settings => { key => value } } }
 sub themes {
     my ($self) = @_;
     my $themes = eval { from_json( $self->retrieve_data('themes') // '{}' ) };
     return ref $themes eq 'HASH' ? $themes : {};
 }
 
-# The theme a library uses, or undef for the default theme.
 sub _theme_for_library {
     my ( $themes, $branch ) = @_;
     for my $id ( sort { $a <=> $b } keys %$themes ) {
@@ -146,9 +113,10 @@ sub _theme_for_library {
     return;
 }
 
-# The library the OPAC is showing, by the same rule Koha uses for
-# per-library OPACUserCSS: the logged-in patron's library, otherwise
-# OPAC_BRANCH_DEFAULT from the web server config (one per OPAC domain).
+# for determining the correct branch of the OPAC user 
+# if logged in use the enviromental variable to determine brach 
+# fall back to the apache setting OPAC_BRANCH_DEFAULT
+# or fallback to the all library branch and theme 
 sub _current_branch {
     my $branch = eval { C4::Context::mybranch() } || $ENV{OPAC_BRANCH_DEFAULT} || '';
     return $branch =~ /^[A-Za-z0-9_-]+$/ ? $branch : '';
@@ -164,13 +132,14 @@ sub configure {
     return $self->_back( { message => 'not_found' } )
         if $id ne '' && $id ne 'default' && !$themes->{$id};
 
-    # Koha CSRF: POSTs must send op=cud-* plus the csrf token.
+    # deal with Koha CSRF 
     if ( $op eq 'cud-save_settings' ) {
         my $settings = $self->_saved_settings;
         $settings->{ $_->{key} } = _clean_setting( $_, scalar $cgi->param( $_->{key} ) ) for grep { $_->{global} } @SETTINGS;
         $self->store_data( { settings => to_json($settings) } );
         return $self->_back( { message => 'settings_saved' } );
     }
+
     if ( $op eq 'cud-save' ) {
         my $saved_id = $self->_save_theme( $id, $themes )
             or return $self->_back( { message => 'name_required' } );
@@ -181,6 +150,7 @@ sub configure {
             }
         );
     }
+
     if ( $op eq 'cud-delete' && $themes->{$id} ) {
         delete $themes->{$id};
         $self->store_data( { themes => to_json($themes) } );
@@ -205,14 +175,14 @@ sub configure {
         );
     }
     elsif ( $op eq 'delete_confirm' && $themes->{$id} ) {
-        $template->param( op => 'delete_confirm', saved_theme => _theme_summary( $id, $themes->{$id} ) );
+        $template->param( op => 'delete_confirm', saved_theme => { id => $id, %{ $themes->{$id} } } );
     }
     else {
         my $values = $self->settings;
         $template->param(
             op     => 'list',
             themes => [
-                map { _theme_summary( $_, $themes->{$_} ) }
+                map { +{ id => $_, %{ $themes->{$_} } } }
                 sort { lc $themes->{$a}{name} cmp lc $themes->{$b}{name} || $a <=> $b } keys %$themes
             ],
             switches => [ map { { key => $_->{key}, value => $values->{ $_->{key} } } } grep { $_->{global} } @SETTINGS ],
@@ -233,8 +203,6 @@ sub _save_theme {
     my ( $self, $id, $themes ) = @_;
     my $cgi = $self->{cgi};
 
-    # "Use default" ticked: the theme stores nothing for that setting. In the
-    # default theme, only colors that follow another color have the box.
     my %new;
     for my $s ( grep { !$_->{global} } @SETTINGS ) {
         my $use_default = $cgi->param("$s->{key}_default");
@@ -258,7 +226,6 @@ sub _save_theme {
 
     my %picked = map { $_ => 1 } grep { Koha::Libraries->find($_) } $cgi->multi_param('libraries');
 
-    # A library uses one theme, so picking it here takes it off any other.
     for my $other ( values %$themes ) {
         $other->{libraries} = [ grep { !$picked{$_} } @{ $other->{libraries} } ];
     }
@@ -270,17 +237,6 @@ sub _save_theme {
     $themes->{$id} = { name => substr( $name, 0, 100 ), libraries => [ sort keys %picked ], settings => \%new };
     $self->store_data( { themes => to_json($themes) } );
     return $id;
-}
-
-# What the list and delete pages show about a theme.
-sub _theme_summary {
-    my ( $id, $theme ) = @_;
-    return {
-        id        => $id,
-        name      => $theme->{name},
-        libraries => [ map { my $l = Koha::Libraries->find($_); $l ? $l->branchname : () } @{ $theme->{libraries} } ],
-        changes   => [ grep { exists $theme->{settings}{$_} } map { $_->{key} } @SETTINGS ],
-    };
 }
 
 sub _library_choices {
@@ -333,8 +289,8 @@ sub opac_head {
     };
     my $attr = ( $nonce && $nonce =~ /^[A-Za-z0-9+\/=_-]+$/ ) ? qq{ nonce="$nonce"} : '';
 
-    return qq{<style id="celebrian-tokens"$attr>\n$css\n</style>\n}
-         . qq{<style id="celebrian-base"$attr>\n$sheet\n</style>\n}
+    return qq{<style id="celebrian-base"$attr>\n$sheet\n</style>\n}
+         . qq{<style id="celebrian-tokens"$attr>\n$css\n</style>\n}
          . ( $theme ? qq{<style id="celebrian-layout-theme"$attr>\n$theme\n</style>\n} : '' );
 }
 
@@ -369,24 +325,17 @@ sub _css_tokens {
     my @lines;
     for my $s ( grep { $_->{token} } @SETTINGS ) {
         my $v = $values->{ $s->{key} };
-        if ( ( !defined $v || $v eq '' ) && $s->{inherits} ) {
-            push @lines, "$s->{token}: var(" . _parent( $s->{inherits} )->{token} . ");";
-            next;
-        }
-        # "Theme's font" uses whatever the theme declares, falling back to
-        # the system font when there's no theme or it declares none.
-        $v = $v eq 'theme' ? "var($s->{font}, $FONT_STACKS{system})" : $FONT_STACKS{$v} if $s->{font};
-        $v .= $s->{unit}      if $s->{unit};
+        next if $v eq '';    # celebrian.css has the fallback
+        $v = $v eq 'theme' ? "var($s->{font}, var(--cel-stack-system))" : "var(--cel-stack-$v)" if $s->{font};
+        $v .= $s->{unit} if $s->{unit};
         push @lines, "$s->{token}: $v;";
     }
 
     my $derived = _derived_values($values);
-    push @lines, "$DERIVED{$_}{token}: $derived->{$_};" for sort keys %DERIVED;
+    push @lines, "--cel-on-primary: $derived->{on_primary};", "--cel-on-accent: $derived->{on_accent};";
 
     return ":where(:root) {\n  " . join( "\n  ", @lines ) . "\n}";
 }
-
-sub _parent { $SETTING{ $_[0] } || $DERIVED{ $_[0] } }
 
 sub _derived_values {
     my ($values) = @_;
@@ -448,9 +397,10 @@ sub _config_layout {
     my $derived  = _derived_values($values);
 
     my @out;
-    for my $tab ( 'theme', @TABS ) {
-        my @items = grep { !$_->{global} && $_->{tab} eq $tab } @SETTINGS;
-        next unless @items;
+    my @page = grep { !$_->{global} } @SETTINGS;
+    my %seen;
+    for my $tab ( grep { !$seen{$_}++ } map { $_->{tab} } @page ) {
+        my @items = grep { $_->{tab} eq $tab } @page;
         my ( @groups, %group );
         for my $s (@items) {
             my $g = $s->{group} // '';
