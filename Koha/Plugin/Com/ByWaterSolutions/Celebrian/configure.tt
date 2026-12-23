@@ -4,13 +4,6 @@
 [% PROCESS 'html_helpers.inc' %]
 [% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
 
-[%# ------------------------------------------------------------------
-    Every piece of text on this page lives in this template, so it can be
-    translated. The Perl only passes ids and keys.
-    ------------------------------------------------------------------ %]
-
-[%# Never set a variable called theme here: Koha builds its CSS and image paths from it. %]
-
 [%# Tab names %]
 [% BLOCK tab_label %][% SWITCH id %]
     [%- CASE 'global' -%]Global
@@ -165,7 +158,7 @@
             <tbody>
                 <tr>
                     <td>Default theme</td>
-                    <td>Any branch without its own theme</td>
+                    <td>[% IF active %]None[% ELSE %]Any branch without its own theme[% END %]</td>
                     <td class="actions">
                         <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                     </td>
@@ -173,7 +166,7 @@
                 [% FOREACH saved_theme IN themes %]
                     <tr>
                         <td>[% saved_theme.name | html %]</td>
-                        <td>[% IF saved_theme.libraries.size %][% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %][% ELSE %]None[% END %]</td>
+                        <td>[% IF saved_theme.libraries.size %][% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %][% IF saved_theme.id == active %], and any branch without its own theme[% END %][% ELSIF saved_theme.id == active %]Any branch without its own theme[% ELSE %]None[% END %]</td>
                         <td class="actions">
                             <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                             <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;copy_from=[% saved_theme.id | uri %]"><i class="fa fa-copy" aria-hidden="true"></i> Copy</a>
@@ -190,6 +183,15 @@
         [% INCLUDE form_fields form_op = 'cud-save_settings' %]
         <fieldset class="rows">
             <ol>
+                <li>
+                    <label for="active_theme">Active theme:</label>
+                    <select id="active_theme" name="active_theme">
+                        <option value="">Default theme</option>
+                        [% FOREACH saved_theme IN themes %]
+                            <option value="[% saved_theme.id | html %]" [% IF saved_theme.id == active %]selected="selected"[% END %]>[% saved_theme.name | html %]</option>
+                        [% END %]
+                    </select>
+                </li>
                 [% FOREACH s IN switches %]
                     <li>
                         <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>

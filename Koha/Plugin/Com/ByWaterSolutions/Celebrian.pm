@@ -24,15 +24,26 @@ our $metadata = {
     version         => $VERSION,
 };
 
+# These are ths settings for the config page 
+# key = name of the setting 
+# type = form field type, boolean, color/hex, number, or URL ( for images )
+# default = the defauly value with Celebrian turned on but nothing else configured 
+# global = set to 1 if the setting is 'global' and applied to all OPACs 
+# tab
+# group 
+# min. max 
+# unit 
+# options 
+# the CSS variable i.e (--bg-color)
+# inherits - when a setting is blank inheirit from celebrian.css
+# font - the font family either from the layout's on stylesheet or user chosen 
 our @SETTINGS = (
+    # The main on or off switch for the plugin 
 
-    # Plugin-wide switches, on the themes list page rather than in a theme
     { key => 'theme_enabled',      type => 'boolean', default => 0, global => 1 },
 
-    # Shown above the tabs, next to the theme's name
     { key => 'layout_theme', tab => 'theme', type => 'select', default => 'none', options => \&_theme_options },
 
-    # Global tab
     { key => 'logo_url',    tab => 'global', group => 'logo', type => 'url',    default => '' },
     { key => 'logo_height', tab => 'global', group => 'logo', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
     { key => 'logo_width',  tab => 'global', group => 'logo', type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
@@ -54,7 +65,6 @@ our @SETTINGS = (
 
     { key => 'radius', tab => 'global', group => 'general', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
 
-    # Area overrides. Empty value = inherit from the Global tab.
     { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
     { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
 
@@ -136,7 +146,8 @@ sub configure {
     if ( $op eq 'cud-save_settings' ) {
         my $settings = $self->_saved_settings;
         $settings->{ $_->{key} } = _clean_setting( $_, scalar $cgi->param( $_->{key} ) ) for grep { $_->{global} } @SETTINGS;
-        $self->store_data( { settings => to_json($settings) } );
+        my $active = $cgi->param('active_theme') // '';
+        $self->store_data( { settings => to_json($settings), active_theme => $themes->{$active} ? $active : '' } );
         return $self->_back( { message => 'settings_saved' } );
     }
 
@@ -153,7 +164,7 @@ sub configure {
 
     if ( $op eq 'cud-delete' && $themes->{$id} ) {
         delete $themes->{$id};
-        $self->store_data( { themes => to_json($themes) } );
+        $self->store_data( { active_theme => '' } ) if $id eq ( $self->retrieve_data('active_theme') // '' );
         return $self->_back( { message => 'theme_deleted' } );
     }
 
@@ -181,6 +192,7 @@ sub configure {
         my $values = $self->settings;
         $template->param(
             op     => 'list',
+            active => $self->retrieve_data('active_theme') // '',
             themes => [
                 map { +{ id => $_, %{ $themes->{$_} } } }
                 sort { lc $themes->{$a}{name} cmp lc $themes->{$b}{name} || $a <=> $b } keys %$themes
@@ -258,7 +270,10 @@ sub _library_choices {
 
 sub opac_head {
     my ($self) = @_;
-    my $values = $self->settings( _theme_for_library( $self->themes, _current_branch() ) );
+    my $themes = $self->themes;
+    my $values = $self->settings( _theme_for_library( $themes, _current_branch() )
+            || $themes->{ $self->retrieve_data('active_theme') // '' } );
+
     return '' unless $values->{theme_enabled};
 
     my $css = _css_tokens($values);
