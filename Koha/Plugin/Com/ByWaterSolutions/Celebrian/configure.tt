@@ -1,4 +1,3 @@
-Enable components (carousels):
 [% USE raw %]
 [% USE Koha %]
 [% PROCESS 'html_helpers.inc' %]
