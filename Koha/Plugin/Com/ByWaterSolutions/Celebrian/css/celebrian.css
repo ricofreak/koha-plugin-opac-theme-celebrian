@@ -3,12 +3,6 @@
     --cel-stack-serif:    Georgia, "Times New Roman", serif;
     --cel-stack-humanist: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
     --cel-stack-mono:     ui-monospace, "SFMono-Regular", Menlo, monospace;
-
-    --cel-link:        var(--cel-primary);
-    --cel-header-bg:   var(--cel-primary);
-    --cel-header-text: var(--cel-on-primary);
-    --cel-footer-bg:   var(--cel-primary);
-    --cel-footer-text: var(--cel-on-primary);
 }
 
 :root {

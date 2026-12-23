@@ -33,7 +33,6 @@ our $metadata = {
 # unit     = px or %, added after the number in the CSS
 # options  = the choices for a select
 # token    = the CSS variable it sets, e.g. --cel-primary
-# inherits = when blank, use this color instead (the fallback is set in celebrian.css)
 # font     = the CSS variable for the layout style's own font, used when 'theme' is picked
 our @SETTINGS = (
     # The main on or off switch for the plugin
@@ -103,11 +102,10 @@ our @SETTINGS = (
         token   => '--cel-bg',
     },
     {
-        key      => 'color_link',
-        type     => 'color',
-        default  => '',
-        token    => '--cel-link',
-        inherits => 'color_primary',
+        key     => 'color_link',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-link',
     },
 
     # Fonts and text
@@ -150,34 +148,30 @@ our @SETTINGS = (
 
     # Header
     {
-        key      => 'header_bg',
-        type     => 'color',
-        default  => '',
-        token    => '--cel-header-bg',
-        inherits => 'color_primary',
+        key     => 'header_bg',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-header-bg',
     },
     {
-        key      => 'header_text',
-        type     => 'color',
-        default  => '',
-        token    => '--cel-header-text',
-        inherits => 'on_primary',
+        key     => 'header_text',
+        type    => 'color',
+        default => '#ffffff',
+        token   => '--cel-header-text',
     },
 
     # Footer
     {
-        key      => 'footer_bg',
-        type     => 'color',
-        default  => '',
-        token    => '--cel-footer-bg',
-        inherits => 'color_primary',
+        key     => 'footer_bg',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-footer-bg',
     },
     {
-        key      => 'footer_text',
-        type     => 'color',
-        default  => '',
-        token    => '--cel-footer-text',
-        inherits => 'on_primary',
+        key     => 'footer_text',
+        type    => 'color',
+        default => '#ffffff',
+        token   => '--cel-footer-text',
     },
 );
 
@@ -293,14 +287,13 @@ sub configure {
             name       => $themes->{$id} ? $theme->{name} : '',
             copied     => $copy ne '' ? 1 : 0,
             libraries  => $is_default ? [] : _library_choices( $id, $themes ),
-            fields     => $self->_form_fields( $theme, $is_default ),
+            fields     => $self->_form_fields($theme),
         );
     }
     elsif ( $op eq 'delete_confirm' && $themes->{$id} ) {
         $template->param( op => 'delete_confirm', saved_theme => { id => $id, %{ $themes->{$id} } } );
     }
     else {
-        my $values = $self->settings;
         $template->param(
             op     => 'list',
             active => $self->retrieve_data('active_theme') // '',
@@ -308,7 +301,7 @@ sub configure {
                 map { +{ id => $_, %{ $themes->{$_} } } }
                 sort { lc $themes->{$a}{name} cmp lc $themes->{$b}{name} || $a <=> $b } keys %$themes
             ],
-            switches => [ map { { key => $_->{key}, value => $values->{ $_->{key} } } } grep { $_->{global} } @SETTINGS ],
+            theme_enabled => $self->settings->{theme_enabled},
         );
     }
     $self->output_html( $template->output() );
@@ -328,13 +321,7 @@ sub _save_theme {
 
     my %new;
     for my $s ( grep { !$_->{global} } @SETTINGS ) {
-        my $use_default = $cgi->param("$s->{key}_default");
-        if ( $id eq 'default' ) {
-            $new{ $s->{key} } = $use_default && $s->{inherits} ? '' : _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
-        }
-        elsif ( !$use_default && defined $cgi->param( $s->{key} ) ) {
-            $new{ $s->{key} } = _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
-        }
+        $new{ $s->{key} } = _clean_setting( $s, scalar $cgi->param( $s->{key} ) );
     }
 
     if ( $id eq 'default' ) {
@@ -451,7 +438,6 @@ sub _css_tokens {
     my @lines;
     for my $s ( grep { $_->{token} } @SETTINGS ) {
         my $v = $values->{ $s->{key} };
-        next if $v eq '';    # celebrian.css has the fallback
         $v = $v eq 'theme' ? "var($s->{font}, var(--cel-stack-system))" : "var(--cel-stack-$v)" if $s->{font};
         $v .= $s->{unit} if $s->{unit};
         push @lines, "$s->{token}: $v;";
@@ -490,7 +476,6 @@ sub _clean_setting {
     return $raw ? 1 : 0 if $t eq 'boolean';
 
     if ( $t eq 'color' ) {
-        return '' if $raw eq '' && $s->{inherits};
         return lc $raw if $raw =~ /^#[0-9a-f]{6}$/i;
         return $s->{default};
     }
@@ -517,22 +502,14 @@ sub _options {
 }
 
 sub _form_fields {
-    my ( $self, $theme, $is_default ) = @_;
-    my $values   = $self->settings($theme);
-    my $defaults = $self->settings;
-    my $derived  = _derived_values($values);
+    my ( $self, $theme ) = @_;
+    my $values = $self->settings($theme);
 
     my %fields;
     for my $s ( grep { !$_->{global} } @SETTINGS ) {
-        my $key   = $s->{key};
-        my $value = $values->{$key};
-        my %field = %$s;
-        $field{options}     = _options($s) if $s->{options};
-        $field{has_default} = !$is_default || $s->{inherits} ? 1 : 0;
-        $field{default}     = $is_default ? '' : $defaults->{$key};
-        $field{is_default}  = $is_default ? $value eq '' : !( $theme && exists $theme->{settings}{$key} );
-        $field{value}       = $value eq '' && $s->{inherits} ? $values->{ $s->{inherits} } // $derived->{ $s->{inherits} } : $value;
-        $fields{$key} = \%field;
+        my %field = ( %$s, value => $values->{ $s->{key} } );
+        $field{options} = _options($s) if $s->{options};
+        $fields{ $s->{key} } = \%field;
     }
     return \%fields;
 }

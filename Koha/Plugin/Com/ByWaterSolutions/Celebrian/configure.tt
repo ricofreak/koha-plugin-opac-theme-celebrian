@@ -109,16 +109,13 @@
                         <span class="required">Required</span>
                     </li>
                 [% END %]
-                <li data-setting="layout_theme">
+                <li>
                     <label for="layout_theme">Layout style:</label>
                     <select id="layout_theme" name="layout_theme">
                         [% FOREACH opt IN fields.layout_theme.options %]
                             <option value="[% opt.0 | html %]" [% IF opt.0 == fields.layout_theme.value %]selected="selected"[% END %]>[% IF opt.1 %][% opt.1 | html %][% ELSE %]None[% END %]</option>
                         [% END %]
                     </select>
-                    [% UNLESS is_default %]
-                        <label class="yesno"><input type="checkbox" class="use-default" name="layout_theme_default" value="1" data-default="[% fields.layout_theme.default | html %]" [% IF fields.layout_theme.is_default %]checked="checked"[% END %] /> Use default</label>
-                    [% END %]
                     <div class="hint">Layout and fonts only. Colors always come from the color settings.</div>
                 </li>
                 [% UNLESS is_default %]
@@ -149,78 +146,55 @@
                     <fieldset class="rows">
                         <legend>Logo</legend>
                         <ol>
-                            <li data-setting="logo_url">
+                            <li>
                                 <label for="logo_url">Logo URL:</label>
                                 <input type="text" id="logo_url" name="logo_url" value="[% fields.logo_url.value | html %]" size="50" />
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_url_default" value="1" data-default="[% fields.logo_url.default | html %]" [% IF fields.logo_url.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                                 <div class="hint">Replaces the Koha logo in the header. Leave blank to keep it.</div>
                             </li>
-                            <li data-setting="logo_height">
+                            <li>
                                 <label for="logo_height">Logo height:</label>
                                 <input type="number" id="logo_height" name="logo_height" value="[% fields.logo_height.value | html %]" min="[% fields.logo_height.min | html %]" max="[% fields.logo_height.max | html %]" step="1" /> px
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_height_default" value="1" data-default="[% fields.logo_height.default | html %]" [% IF fields.logo_height.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="logo_width">
+                            <li>
                                 <label for="logo_width">Logo width:</label>
                                 <input type="number" id="logo_width" name="logo_width" value="[% fields.logo_width.value | html %]" min="[% fields.logo_width.min | html %]" max="[% fields.logo_width.max | html %]" step="1" /> px
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_width_default" value="1" data-default="[% fields.logo_width.default | html %]" [% IF fields.logo_width.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
                         </ol>
                     </fieldset>
                     <fieldset class="rows">
                         <legend>General color options</legend>
                         <ol>
-                            <li data-setting="color_primary">
+                            <li>
                                 <label for="color_primary">Primary color:</label>
                                 <input type="color" id="color_primary" name="color_primary" value="[% fields.color_primary.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_primary.value | html %]" aria-label="Color code" />
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_primary_default" value="1" data-default="[% fields.color_primary.default | html %]" [% IF fields.color_primary.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="color_accent">
+                            <li>
                                 <label for="color_accent">Accent color:</label>
                                 <input type="color" id="color_accent" name="color_accent" value="[% fields.color_accent.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_accent.value | html %]" aria-label="Color code" />
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_accent_default" value="1" data-default="[% fields.color_accent.default | html %]" [% IF fields.color_accent.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="color_text">
+                            <li>
                                 <label for="color_text">Text color:</label>
                                 <input type="color" id="color_text" name="color_text" value="[% fields.color_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_text.value | html %]" aria-label="Color code" />
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_text_default" value="1" data-default="[% fields.color_text.default | html %]" [% IF fields.color_text.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="color_background">
+                            <li>
                                 <label for="color_background">Page background:</label>
                                 <input type="color" id="color_background" name="color_background" value="[% fields.color_background.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_background.value | html %]" aria-label="Color code" />
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_background_default" value="1" data-default="[% fields.color_background.default | html %]" [% IF fields.color_background.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="color_link">
+                            <li>
                                 <label for="color_link">Link color:</label>
                                 <input type="color" id="color_link" name="color_link" value="[% fields.color_link.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_link.value | html %]" aria-label="Color code" />
-                                <label class="yesno"><input type="checkbox" class="use-default" name="color_link_default" value="1" data-default="[% fields.color_link.default | html %]" data-follows="color_primary" [% IF fields.color_link.is_default %]checked="checked"[% END %] /> Use default</label>
-                                <div class="hint">Same as the primary color until one is set.</div>
                             </li>
                         </ol>
                     </fieldset>
                     <fieldset class="rows">
                         <legend>Typography</legend>
                         <ol>
-                            <li data-setting="font_body">
+                            <li>
                                 <label for="font_body">Font:</label>
                                 <select id="font_body" name="font_body">
                                     <option value="theme" [% IF fields.font_body.value == 'theme' %]selected="selected"[% END %]>Layout style's font</option>
@@ -229,11 +203,8 @@
                                     <option value="humanist" [% IF fields.font_body.value == 'humanist' %]selected="selected"[% END %]>Humanist sans-serif</option>
                                     <option value="mono" [% IF fields.font_body.value == 'mono' %]selected="selected"[% END %]>Monospace</option>
                                 </select>
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="font_body_default" value="1" data-default="[% fields.font_body.default | html %]" [% IF fields.font_body.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="font_heading">
+                            <li>
                                 <label for="font_heading">Heading font:</label>
                                 <select id="font_heading" name="font_heading">
                                     <option value="theme" [% IF fields.font_heading.value == 'theme' %]selected="selected"[% END %]>Layout style's font</option>
@@ -242,16 +213,10 @@
                                     <option value="humanist" [% IF fields.font_heading.value == 'humanist' %]selected="selected"[% END %]>Humanist sans-serif</option>
                                     <option value="mono" [% IF fields.font_heading.value == 'mono' %]selected="selected"[% END %]>Monospace</option>
                                 </select>
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="font_heading_default" value="1" data-default="[% fields.font_heading.default | html %]" [% IF fields.font_heading.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
-                            <li data-setting="text_size">
+                            <li>
                                 <label for="text_size">Text size:</label>
                                 <input type="number" id="text_size" name="text_size" value="[% fields.text_size.value | html %]" min="[% fields.text_size.min | html %]" max="[% fields.text_size.max | html %]" step="1" /> %
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="text_size_default" value="1" data-default="[% fields.text_size.default | html %]" [% IF fields.text_size.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                                 <div class="hint">Relative to the reader's own browser setting, so their preference still counts.</div>
                             </li>
                         </ol>
@@ -259,12 +224,9 @@
                     <fieldset class="rows">
                         <legend>General options</legend>
                         <ol>
-                            <li data-setting="radius">
+                            <li>
                                 <label for="radius">Corner radius:</label>
                                 <input type="number" id="radius" name="radius" value="[% fields.radius.value | html %]" min="[% fields.radius.min | html %]" max="[% fields.radius.max | html %]" step="1" /> px
-                                [% UNLESS is_default %]
-                                    <label class="yesno"><input type="checkbox" class="use-default" name="radius_default" value="1" data-default="[% fields.radius.default | html %]" [% IF fields.radius.is_default %]checked="checked"[% END %] /> Use default</label>
-                                [% END %]
                             </li>
                         </ol>
                     </fieldset>
@@ -273,19 +235,15 @@
                     <fieldset class="rows">
                         <legend>Top navigation bar</legend>
                         <ol>
-                            <li data-setting="header_bg">
+                            <li>
                                 <label for="header_bg">Header background:</label>
                                 <input type="color" id="header_bg" name="header_bg" value="[% fields.header_bg.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_bg.value | html %]" aria-label="Color code" />
-                                <label class="yesno"><input type="checkbox" class="use-default" name="header_bg_default" value="1" data-default="[% fields.header_bg.default | html %]" data-follows="color_primary" [% IF fields.header_bg.is_default %]checked="checked"[% END %] /> Use default</label>
-                                <div class="hint">Same as the primary color until one is set.</div>
                             </li>
-                            <li data-setting="header_text">
+                            <li>
                                 <label for="header_text">Header text:</label>
                                 <input type="color" id="header_text" name="header_text" value="[% fields.header_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Color code" />
-                                <label class="yesno"><input type="checkbox" class="use-default" name="header_text_default" value="1" data-default="[% fields.header_text.default | html %]" data-follows="on_primary" [% IF fields.header_text.is_default %]checked="checked"[% END %] /> Use default</label>
-                                <div class="hint">Light or dark until one is set, whichever is easier to read on the primary color.</div>
                             </li>
                         </ol>
                     </fieldset>
@@ -294,19 +252,15 @@
                     <fieldset class="rows">
                         <legend>Footer</legend>
                         <ol>
-                            <li data-setting="footer_bg">
+                            <li>
                                 <label for="footer_bg">Footer background:</label>
                                 <input type="color" id="footer_bg" name="footer_bg" value="[% fields.footer_bg.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_bg.value | html %]" aria-label="Color code" />
-                                <label class="yesno"><input type="checkbox" class="use-default" name="footer_bg_default" value="1" data-default="[% fields.footer_bg.default | html %]" data-follows="color_primary" [% IF fields.footer_bg.is_default %]checked="checked"[% END %] /> Use default</label>
-                                <div class="hint">Same as the primary color until one is set.</div>
                             </li>
-                            <li data-setting="footer_text">
+                            <li>
                                 <label for="footer_text">Footer text:</label>
                                 <input type="color" id="footer_text" name="footer_text" value="[% fields.footer_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_text.value | html %]" aria-label="Color code" />
-                                <label class="yesno"><input type="checkbox" class="use-default" name="footer_text_default" value="1" data-default="[% fields.footer_text.default | html %]" data-follows="on_primary" [% IF fields.footer_text.is_default %]checked="checked"[% END %] /> Use default</label>
-                                <div class="hint">Light or dark until one is set, whichever is easier to read on the primary color.</div>
                             </li>
                         </ol>
                     </fieldset>
@@ -325,63 +279,22 @@
         // Koha loads Bootstrap after this script, so wait for the page.
         document.addEventListener("DOMContentLoaded", function () {
             var form = document.getElementById("theme_form");
-            var rows = {};
-            form.querySelectorAll("li[data-setting]").forEach(function (row) {
-                rows[row.dataset.setting] = row;
-            });
 
-            function input(row) {
-                return row.querySelector("[name='" + row.dataset.setting + "']");
-            }
-
-            // WCAG contrast. readableOn matches _readable_on in Celebrian.pm.
-            function luminance(hex) {
-                var c = [1, 3, 5].map(function (i) {
-                    var v = parseInt(hex.substr(i, 2), 16) / 255;
-                    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-                });
-                return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-            }
-            function contrast(a, b) {
-                var x = luminance(a), y = luminance(b);
-                return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-            }
-            function readableOn(hex) {
-                return contrast(hex, "#ffffff") >= contrast(hex, "#1f2328") ? "#ffffff" : "#1f2328";
-            }
-
-            // Show what each default works out to.
-            function refresh() {
-                Object.keys(rows).forEach(function (key) {
-                    var row = rows[key];
-                    var box = row.querySelector(".use-default");
-                    if (box && box.checked) {
-                        var value = box.dataset.default;
-                        if (value === "" && box.dataset.follows) {
-                            var primary = input(rows.color_primary).value;
-                            value = box.dataset.follows === "on_primary" ? readableOn(primary) : primary;
-                        }
-                        input(row).value = value;
-                    }
-                    var code = row.querySelector(".color-code");
-                    if (code) code.value = input(row).value;
-                });
-            }
-
-            // Changing a value unticks "Use default"; ticking it puts the default back.
+            // Keep each color picker and its code box the same.
             form.addEventListener("input", function (e) {
-                var row = e.target.closest("li[data-setting]");
-                if (!row) return;
-                if (e.target.classList.contains("color-code")) {
-                    if (!/^#[0-9a-f]{6}$/i.test(e.target.value)) return;
-                    input(row).value = e.target.value;
+                var row = e.target.closest("li");
+                if (e.target.type === "color") {
+                    row.querySelector(".color-code").value = e.target.value;
+                } else if (e.target.classList.contains("color-code") && /^#[0-9a-f]{6}$/i.test(e.target.value)) {
+                    row.querySelector("input[type='color']").value = e.target.value;
                 }
-                var box = row.querySelector(".use-default");
-                if (box && e.target !== box) box.checked = false;
-                refresh();
             });
             // An unfinished color code goes back to the color in use.
-            form.addEventListener("change", refresh);
+            form.addEventListener("change", function (e) {
+                if (e.target.classList.contains("color-code")) {
+                    e.target.value = e.target.closest("li").querySelector("input[type='color']").value;
+                }
+            });
 
             function openTab(hash) {
                 var link = document.querySelector("#theme_tabs a[href='" + hash + "']");
@@ -399,8 +312,6 @@
                 form.setAttribute("action", form.getAttribute("action").split("#")[0] + e.target.getAttribute("href"));
             });
             if (/^#\w+$/.test(location.hash)) openTab(location.hash);
-
-            refresh();
         });
     </script>
 
