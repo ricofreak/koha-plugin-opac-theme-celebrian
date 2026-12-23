@@ -4,128 +4,6 @@
 [% PROCESS 'html_helpers.inc' %]
 [% WRAPPER "wrapper-staff-tool-plugin.inc" method="configure" plugin_title="Celebrían" %]
 
-[%# Tab names %]
-[% BLOCK tab_label %][% SWITCH id %]
-    [%- CASE 'global' -%]Global
-    [%- CASE 'navbar' -%]Top navigation bar
-    [%- CASE 'search' -%]Main search bar
-    [%- CASE 'moresearch' -%]More searches
-    [%- CASE 'login' -%]Login box
-    [%- CASE 'breadcrumb' -%]Breadcrumbs
-    [%- CASE 'results' -%]Search results
-    [%- CASE 'online' -%]Online resources
-    [%- CASE 'advsearch' -%]Advanced search
-    [%- CASE 'footer' -%]Footer
-[%- END %][% END %]
-
-[%# Headings within a tab %]
-[% BLOCK group_label %][% SWITCH id %]
-    [%- CASE 'logo' -%]Logo
-    [%- CASE 'colors' -%]General color options
-    [%- CASE 'typography' -%]Typography
-    [%- CASE 'general' -%]General options
-    [%- CASE 'navbar' -%]Top navigation bar
-    [%- CASE 'footer' -%]Footer
-[%- END %][% END %]
-
-[%# Setting names, by key %]
-[% BLOCK setting_label %][% SWITCH id %]
-    [%- CASE 'theme_enabled' -%]Enable Celebrían on the OPAC
-    [%- CASE 'layout_theme' -%]Layout style
-    [%- CASE 'logo_url' -%]Logo URL
-    [%- CASE 'logo_height' -%]Logo height
-    [%- CASE 'logo_width' -%]Logo width
-    [%- CASE 'color_primary' -%]Primary color
-    [%- CASE 'color_accent' -%]Accent color
-    [%- CASE 'font_body' -%]Font
-    [%- CASE 'color_text' -%]Text color
-    [%- CASE 'color_background' -%]Page background
-    [%- CASE 'color_link' -%]Link color
-    [%- CASE 'font_heading' -%]Heading font
-    [%- CASE 'text_size' -%]Text size
-    [%- CASE 'radius' -%]Corner radius
-    [%- CASE 'header_bg' -%]Header background
-    [%- CASE 'header_text' -%]Header text
-    [%- CASE 'footer_bg' -%]Footer background
-    [%- CASE 'footer_text' -%]Footer text
-[%- END %][% END %]
-
-[%# Help text under a setting, by key %]
-[% BLOCK setting_hint %][% SWITCH id %]
-    [%- CASE 'layout_theme' -%]Layout and fonts only. Colors always come from the color settings.
-    [%- CASE 'logo_url' -%]Replaces the Koha logo in the header. Leave blank to keep it.
-    [%- CASE 'text_size' -%]Relative to the reader's own browser setting, so their preference still counts.
-[%- END %][% END %]
-
-[%# Choices in a dropdown. Layout style names come from each layout file's "Name:" header. %]
-[% BLOCK option_label %][% SWITCH id %]
-    [%- CASE 'none' -%]None
-    [%- CASE 'theme' -%]Layout style's font
-    [%- CASE 'system' -%]System sans-serif
-    [%- CASE 'serif' -%]Serif
-    [%- CASE 'humanist' -%]Humanist sans-serif
-    [%- CASE 'mono' -%]Monospace
-    [%- CASE -%][% name | html %]
-[%- END %][% END %]
-
-[%# What "Use default" gives, shown under a setting %]
-[% BLOCK default_hint %]
-    [%- IF s.inherits && s.default == '' -%]
-        [%- SWITCH s.inherits -%]
-        [%- CASE 'color_primary' -%]Default: same as Primary color
-        [%- CASE 'on_primary' -%]Default: light or dark, whichever is easier to read on Primary color
-        [%- END -%]
-    [%- ELSIF s.type == 'select' -%]
-        Default: [% FOREACH opt IN s.options %][% IF opt.0 == s.default %][% INCLUDE option_label id = opt.0, name = opt.1 %][% END %][% END %]
-    [%- ELSIF s.default == '' -%]
-        Default: none
-    [%- ELSE -%]
-        Default: [% s.default | html %][% IF s.unit %] [% s.unit | html %][% END %]
-    [%- END -%]
-[% END %]
-
-[%# One setting: label, input, "Use default", help text %]
-[% BLOCK setting_row %]
-    <li data-setting="[% s.key | html %]" data-default="[% s.default | html %]" data-follows="[% s.inherits | html %]">
-        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>
-        [% IF s.type == 'color' %]
-            <input type="color" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" />
-            <input type="text" class="color-code" size="8" maxlength="7" value="[% s.value | html %]" aria-label="Color code" />
-        [% ELSIF s.type == 'number' %]
-            <input type="number" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" min="[% s.min | html %]" max="[% s.max | html %]" step="1" /> [% s.unit | html %]
-        [% ELSIF s.type == 'select' %]
-            <select id="[% s.key | html %]" name="[% s.key | html %]">
-                [% FOREACH opt IN s.options %]
-                    [% IF opt.0 == s.value %]
-                        <option value="[% opt.0 | html %]" selected="selected">[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
-                    [% ELSE %]
-                        <option value="[% opt.0 | html %]">[% INCLUDE option_label id = opt.0, name = opt.1 %]</option>
-                    [% END %]
-                [% END %]
-            </select>
-        [% ELSE %]
-            <input type="text" id="[% s.key | html %]" name="[% s.key | html %]" value="[% s.value | html %]" size="50" />
-        [% END %]
-        [% IF s.has_default %]
-            <label class="yesno"><input type="checkbox" class="use-default" name="[% s.key | html %]_default" value="1" [% IF s.is_default %]checked="checked"[% END %] /> Use default</label>
-        [% END %]
-        [% hint = INCLUDE setting_hint id = s.key %]
-        [% IF hint %]<div class="hint">[% hint | $raw %]</div>[% END %]
-        [% IF s.has_default %]<div class="hint">[% INCLUDE default_hint %]</div>[% END %]
-    </li>
-[% END %]
-
-[%# Hidden fields every form here needs %]
-[% BLOCK form_fields %]
-    [% INCLUDE 'csrf-token.inc' %]
-    <input type="hidden" name="class" value="[% CLASS | html %]" />
-    <input type="hidden" name="method" value="configure" />
-    <input type="hidden" name="op" value="[% form_op | html %]" />
-[% END %]
-
-[% SET run = '/cgi-bin/koha/plugins/run.pl' %]
-[% page = BLOCK %][% run | html %]?class=[% CLASS | uri %]&amp;method=configure[% END %]
-
 [% SWITCH message %]
 [% CASE 'theme_saved' %]
     <div class="alert alert-info">Theme saved.</div>
@@ -141,7 +19,7 @@
 
 [% IF op == 'list' %]
     <div id="toolbar" class="btn-toolbar">
-        <a class="btn btn-default" href="[% page | $raw %]&amp;op=add_form"><i class="fa fa-plus"></i> New theme</a>
+        <a class="btn btn-default" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure&amp;op=add_form"><i class="fa fa-plus"></i> New theme</a>
     </div>
 
     <h1>Themes</h1>
@@ -160,7 +38,7 @@
                     <td>Default theme</td>
                     <td>[% IF active %]None[% ELSE %]Any branch without its own theme[% END %]</td>
                     <td class="actions">
-                        <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
+                        <a class="btn btn-default btn-xs" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                     </td>
                 </tr>
                 [% FOREACH saved_theme IN themes %]
@@ -168,9 +46,9 @@
                         <td>[% saved_theme.name | html %]</td>
                         <td>[% IF saved_theme.libraries.size %][% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %][% IF saved_theme.id == active %], and any branch without its own theme[% END %][% ELSIF saved_theme.id == active %]Any branch without its own theme[% ELSE %]None[% END %]</td>
                         <td class="actions">
-                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
-                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;copy_from=[% saved_theme.id | uri %]"><i class="fa fa-copy" aria-hidden="true"></i> Copy</a>
-                            <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=delete_confirm&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa fa-trash-can" aria-hidden="true"></i> Delete</a>
+                            <a class="btn btn-default btn-xs" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure&amp;op=add_form&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
+                            <a class="btn btn-default btn-xs" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure&amp;op=add_form&amp;copy_from=[% saved_theme.id | uri %]"><i class="fa fa-copy" aria-hidden="true"></i> Copy</a>
+                            <a class="btn btn-default btn-xs" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure&amp;op=delete_confirm&amp;theme_id=[% saved_theme.id | uri %]"><i class="fa fa-trash-can" aria-hidden="true"></i> Delete</a>
                         </td>
                     </tr>
                 [% END %]
@@ -179,8 +57,11 @@
     </div>
 
     <h2>Settings</h2>
-    <form method="post" action="[% run | html %]">
-        [% INCLUDE form_fields form_op = 'cud-save_settings' %]
+    <form method="post" action="/cgi-bin/koha/plugins/run.pl">
+        [% INCLUDE 'csrf-token.inc' %]
+        <input type="hidden" name="class" value="[% CLASS | html %]" />
+        <input type="hidden" name="method" value="configure" />
+        <input type="hidden" name="op" value="cud-save_settings" />
         <fieldset class="rows">
             <ol>
                 <li>
@@ -192,14 +73,10 @@
                         [% END %]
                     </select>
                 </li>
-                [% FOREACH s IN switches %]
-                    <li>
-                        <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>
-                        <input type="checkbox" id="[% s.key | html %]" name="[% s.key | html %]" value="1" [% IF s.value %]checked="checked"[% END %] />
-                        [% hint = INCLUDE setting_hint id = s.key %]
-                        [% IF hint %]<div class="hint">[% hint | $raw %]</div>[% END %]
-                    </li>
-                [% END %]
+                <li>
+                    <label for="theme_enabled">Enable Celebrían on the OPAC:</label>
+                    <input type="checkbox" id="theme_enabled" name="theme_enabled" value="1" [% IF theme_enabled %]checked="checked"[% END %] />
+                </li>
             </ol>
         </fieldset>
         <fieldset class="action">
@@ -216,8 +93,11 @@
         <h1>New theme</h1>
     [% END %]
 
-    <form method="post" action="[% run | html %]" id="theme_form">
-        [% INCLUDE form_fields form_op = 'cud-save' %]
+    <form method="post" action="/cgi-bin/koha/plugins/run.pl" id="theme_form">
+        [% INCLUDE 'csrf-token.inc' %]
+        <input type="hidden" name="class" value="[% CLASS | html %]" />
+        <input type="hidden" name="method" value="configure" />
+        <input type="hidden" name="op" value="cud-save" />
         <input type="hidden" name="theme_id" value="[% theme_id | html %]" />
 
         <fieldset class="rows">
@@ -229,9 +109,18 @@
                         <span class="required">Required</span>
                     </li>
                 [% END %]
-                [% FOREACH group IN layout.first.groups %]
-                    [% FOREACH s IN group.settings %][% INCLUDE setting_row %][% END %]
-                [% END %]
+                <li data-setting="layout_theme">
+                    <label for="layout_theme">Layout style:</label>
+                    <select id="layout_theme" name="layout_theme">
+                        [% FOREACH opt IN fields.layout_theme.options %]
+                            <option value="[% opt.0 | html %]" [% IF opt.0 == fields.layout_theme.value %]selected="selected"[% END %]>[% IF opt.1 %][% opt.1 | html %][% ELSE %]None[% END %]</option>
+                        [% END %]
+                    </select>
+                    [% UNLESS is_default %]
+                        <label class="yesno"><input type="checkbox" class="use-default" name="layout_theme_default" value="1" data-default="[% fields.layout_theme.default | html %]" [% IF fields.layout_theme.is_default %]checked="checked"[% END %] /> Use default</label>
+                    [% END %]
+                    <div class="hint">Layout and fonts only. Colors always come from the color settings.</div>
+                </li>
                 [% UNLESS is_default %]
                     <li>
                         <label for="libraries">Libraries:</label>
@@ -251,24 +140,176 @@
         [%# Tabs follow Galadriel's names and order, so its users find things where they expect %]
         [% WRAPPER tabs id = "theme_tabs" %]
             [% WRAPPER tabs_nav %]
-                [% FOREACH tab IN layout %]
-                    [% NEXT IF loop.first %]
-                    [% WRAPPER tab_item tabname = tab.id, bt_active = ( loop.index == 1 ) %]<span>[% INCLUDE tab_label id = tab.id %]</span>[% END %]
-                [% END %]
+                [% WRAPPER tab_item tabname = "global" bt_active = 1 %]<span>Global</span>[% END %]
+                [% WRAPPER tab_item tabname = "navbar" %]<span>Top navigation bar</span>[% END %]
+                [% WRAPPER tab_item tabname = "footer" %]<span>Footer</span>[% END %]
             [% END %]
             [% WRAPPER tab_panels %]
-                [% FOREACH tab IN layout %]
-                    [% NEXT IF loop.first %]
-                    [% WRAPPER tab_panel tabname = tab.id, bt_active = ( loop.index == 1 ) %]
-                        [% FOREACH group IN tab.groups %]
-                            <fieldset class="rows">
-                                <legend>[% INCLUDE group_label id = group.id %]</legend>
-                                <ol>
-                                    [% FOREACH s IN group.settings %][% INCLUDE setting_row %][% END %]
-                                </ol>
-                            </fieldset>
-                        [% END %]
-                    [% END %]
+                [% WRAPPER tab_panel tabname = "global" bt_active = 1 %]
+                    <fieldset class="rows">
+                        <legend>Logo</legend>
+                        <ol>
+                            <li data-setting="logo_url">
+                                <label for="logo_url">Logo URL:</label>
+                                <input type="text" id="logo_url" name="logo_url" value="[% fields.logo_url.value | html %]" size="50" />
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_url_default" value="1" data-default="[% fields.logo_url.default | html %]" [% IF fields.logo_url.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                                <div class="hint">Replaces the Koha logo in the header. Leave blank to keep it.</div>
+                            </li>
+                            <li data-setting="logo_height">
+                                <label for="logo_height">Logo height:</label>
+                                <input type="number" id="logo_height" name="logo_height" value="[% fields.logo_height.value | html %]" min="[% fields.logo_height.min | html %]" max="[% fields.logo_height.max | html %]" step="1" /> px
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_height_default" value="1" data-default="[% fields.logo_height.default | html %]" [% IF fields.logo_height.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="logo_width">
+                                <label for="logo_width">Logo width:</label>
+                                <input type="number" id="logo_width" name="logo_width" value="[% fields.logo_width.value | html %]" min="[% fields.logo_width.min | html %]" max="[% fields.logo_width.max | html %]" step="1" /> px
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="logo_width_default" value="1" data-default="[% fields.logo_width.default | html %]" [% IF fields.logo_width.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>General color options</legend>
+                        <ol>
+                            <li data-setting="color_primary">
+                                <label for="color_primary">Primary color:</label>
+                                <input type="color" id="color_primary" name="color_primary" value="[% fields.color_primary.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_primary.value | html %]" aria-label="Color code" />
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_primary_default" value="1" data-default="[% fields.color_primary.default | html %]" [% IF fields.color_primary.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="color_accent">
+                                <label for="color_accent">Accent color:</label>
+                                <input type="color" id="color_accent" name="color_accent" value="[% fields.color_accent.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_accent.value | html %]" aria-label="Color code" />
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_accent_default" value="1" data-default="[% fields.color_accent.default | html %]" [% IF fields.color_accent.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="color_text">
+                                <label for="color_text">Text color:</label>
+                                <input type="color" id="color_text" name="color_text" value="[% fields.color_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_text.value | html %]" aria-label="Color code" />
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_text_default" value="1" data-default="[% fields.color_text.default | html %]" [% IF fields.color_text.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="color_background">
+                                <label for="color_background">Page background:</label>
+                                <input type="color" id="color_background" name="color_background" value="[% fields.color_background.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_background.value | html %]" aria-label="Color code" />
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="color_background_default" value="1" data-default="[% fields.color_background.default | html %]" [% IF fields.color_background.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="color_link">
+                                <label for="color_link">Link color:</label>
+                                <input type="color" id="color_link" name="color_link" value="[% fields.color_link.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_link.value | html %]" aria-label="Color code" />
+                                <label class="yesno"><input type="checkbox" class="use-default" name="color_link_default" value="1" data-default="[% fields.color_link.default | html %]" data-follows="color_primary" [% IF fields.color_link.is_default %]checked="checked"[% END %] /> Use default</label>
+                                <div class="hint">Same as the primary color until one is set.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>Typography</legend>
+                        <ol>
+                            <li data-setting="font_body">
+                                <label for="font_body">Font:</label>
+                                <select id="font_body" name="font_body">
+                                    <option value="theme" [% IF fields.font_body.value == 'theme' %]selected="selected"[% END %]>Layout style's font</option>
+                                    <option value="system" [% IF fields.font_body.value == 'system' %]selected="selected"[% END %]>System sans-serif</option>
+                                    <option value="serif" [% IF fields.font_body.value == 'serif' %]selected="selected"[% END %]>Serif</option>
+                                    <option value="humanist" [% IF fields.font_body.value == 'humanist' %]selected="selected"[% END %]>Humanist sans-serif</option>
+                                    <option value="mono" [% IF fields.font_body.value == 'mono' %]selected="selected"[% END %]>Monospace</option>
+                                </select>
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="font_body_default" value="1" data-default="[% fields.font_body.default | html %]" [% IF fields.font_body.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="font_heading">
+                                <label for="font_heading">Heading font:</label>
+                                <select id="font_heading" name="font_heading">
+                                    <option value="theme" [% IF fields.font_heading.value == 'theme' %]selected="selected"[% END %]>Layout style's font</option>
+                                    <option value="system" [% IF fields.font_heading.value == 'system' %]selected="selected"[% END %]>System sans-serif</option>
+                                    <option value="serif" [% IF fields.font_heading.value == 'serif' %]selected="selected"[% END %]>Serif</option>
+                                    <option value="humanist" [% IF fields.font_heading.value == 'humanist' %]selected="selected"[% END %]>Humanist sans-serif</option>
+                                    <option value="mono" [% IF fields.font_heading.value == 'mono' %]selected="selected"[% END %]>Monospace</option>
+                                </select>
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="font_heading_default" value="1" data-default="[% fields.font_heading.default | html %]" [% IF fields.font_heading.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                            <li data-setting="text_size">
+                                <label for="text_size">Text size:</label>
+                                <input type="number" id="text_size" name="text_size" value="[% fields.text_size.value | html %]" min="[% fields.text_size.min | html %]" max="[% fields.text_size.max | html %]" step="1" /> %
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="text_size_default" value="1" data-default="[% fields.text_size.default | html %]" [% IF fields.text_size.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                                <div class="hint">Relative to the reader's own browser setting, so their preference still counts.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>General options</legend>
+                        <ol>
+                            <li data-setting="radius">
+                                <label for="radius">Corner radius:</label>
+                                <input type="number" id="radius" name="radius" value="[% fields.radius.value | html %]" min="[% fields.radius.min | html %]" max="[% fields.radius.max | html %]" step="1" /> px
+                                [% UNLESS is_default %]
+                                    <label class="yesno"><input type="checkbox" class="use-default" name="radius_default" value="1" data-default="[% fields.radius.default | html %]" [% IF fields.radius.is_default %]checked="checked"[% END %] /> Use default</label>
+                                [% END %]
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "navbar" %]
+                    <fieldset class="rows">
+                        <legend>Top navigation bar</legend>
+                        <ol>
+                            <li data-setting="header_bg">
+                                <label for="header_bg">Header background:</label>
+                                <input type="color" id="header_bg" name="header_bg" value="[% fields.header_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_bg.value | html %]" aria-label="Color code" />
+                                <label class="yesno"><input type="checkbox" class="use-default" name="header_bg_default" value="1" data-default="[% fields.header_bg.default | html %]" data-follows="color_primary" [% IF fields.header_bg.is_default %]checked="checked"[% END %] /> Use default</label>
+                                <div class="hint">Same as the primary color until one is set.</div>
+                            </li>
+                            <li data-setting="header_text">
+                                <label for="header_text">Header text:</label>
+                                <input type="color" id="header_text" name="header_text" value="[% fields.header_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Color code" />
+                                <label class="yesno"><input type="checkbox" class="use-default" name="header_text_default" value="1" data-default="[% fields.header_text.default | html %]" data-follows="on_primary" [% IF fields.header_text.is_default %]checked="checked"[% END %] /> Use default</label>
+                                <div class="hint">Light or dark until one is set, whichever is easier to read on the primary color.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "footer" %]
+                    <fieldset class="rows">
+                        <legend>Footer</legend>
+                        <ol>
+                            <li data-setting="footer_bg">
+                                <label for="footer_bg">Footer background:</label>
+                                <input type="color" id="footer_bg" name="footer_bg" value="[% fields.footer_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_bg.value | html %]" aria-label="Color code" />
+                                <label class="yesno"><input type="checkbox" class="use-default" name="footer_bg_default" value="1" data-default="[% fields.footer_bg.default | html %]" data-follows="color_primary" [% IF fields.footer_bg.is_default %]checked="checked"[% END %] /> Use default</label>
+                                <div class="hint">Same as the primary color until one is set.</div>
+                            </li>
+                            <li data-setting="footer_text">
+                                <label for="footer_text">Footer text:</label>
+                                <input type="color" id="footer_text" name="footer_text" value="[% fields.footer_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_text.value | html %]" aria-label="Color code" />
+                                <label class="yesno"><input type="checkbox" class="use-default" name="footer_text_default" value="1" data-default="[% fields.footer_text.default | html %]" data-follows="on_primary" [% IF fields.footer_text.is_default %]checked="checked"[% END %] /> Use default</label>
+                                <div class="hint">Light or dark until one is set, whichever is easier to read on the primary color.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
                 [% END %]
             [% END %]
         [% END %]
@@ -276,7 +317,7 @@
         <fieldset class="action">
             <input type="submit" class="btn btn-primary" value="Save" />
             <button type="submit" class="btn btn-default" name="continue" value="1">Save and continue editing</button>
-            <a class="cancel" href="[% page | $raw %]">Cancel</a>
+            <a class="cancel" href="/cgi-bin/koha/plugins/run.pl?class=[% CLASS | uri %]&amp;method=configure">Cancel</a>
         </fieldset>
     </form>
 
@@ -291,10 +332,6 @@
 
             function input(row) {
                 return row.querySelector("[name='" + row.dataset.setting + "']");
-            }
-            function usesDefault(row) {
-                var box = row.querySelector(".use-default");
-                return box && box.checked;
             }
 
             // WCAG contrast. readableOn matches _readable_on in Celebrian.pm.
@@ -317,11 +354,12 @@
             function refresh() {
                 Object.keys(rows).forEach(function (key) {
                     var row = rows[key];
-                    if (usesDefault(row)) {
-                        var value = row.dataset.default;
-                        if (value === "" && row.dataset.follows) {
+                    var box = row.querySelector(".use-default");
+                    if (box && box.checked) {
+                        var value = box.dataset.default;
+                        if (value === "" && box.dataset.follows) {
                             var primary = input(rows.color_primary).value;
-                            value = row.dataset.follows === "on_primary" ? readableOn(primary) : primary;
+                            value = box.dataset.follows === "on_primary" ? readableOn(primary) : primary;
                         }
                         input(row).value = value;
                     }
@@ -372,12 +410,15 @@
         [% IF saved_theme.libraries.size %]
             <p>These libraries will use the default theme: [% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %]</p>
         [% END %]
-        <form method="post" action="[% run | html %]">
-            [% INCLUDE form_fields form_op = 'cud-delete' %]
+        <form method="post" action="/cgi-bin/koha/plugins/run.pl">
+            [% INCLUDE 'csrf-token.inc' %]
+            <input type="hidden" name="class" value="[% CLASS | html %]" />
+            <input type="hidden" name="method" value="configure" />
+            <input type="hidden" name="op" value="cud-delete" />
             <input type="hidden" name="theme_id" value="[% saved_theme.id | html %]" />
             <button type="submit" class="btn btn-default approve"><i class="fa fa-fw fa-check"></i> Yes, delete</button>
         </form>
-        <form method="get" action="[% run | html %]">
+        <form method="get" action="/cgi-bin/koha/plugins/run.pl">
             <input type="hidden" name="class" value="[% CLASS | html %]" />
             <input type="hidden" name="method" value="configure" />
             <button type="submit" class="btn btn-default deny"><i class="fa fa-fw fa-times"></i> No, do not delete</button>

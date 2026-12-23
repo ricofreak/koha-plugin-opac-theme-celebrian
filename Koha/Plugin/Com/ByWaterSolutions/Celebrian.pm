@@ -29,8 +29,6 @@ our $metadata = {
 # type = form field type, boolean, color/hex, number, or URL ( for images )
 # default = the defauly value with Celebrian turned on but nothing else configured 
 # global = set to 1 if the setting is 'global' and applied to all OPACs 
-# tab
-# group 
 # min. max 
 # unit 
 # options 
@@ -42,34 +40,34 @@ our @SETTINGS = (
 
     { key => 'theme_enabled',      type => 'boolean', default => 0, global => 1 },
 
-    { key => 'layout_theme', tab => 'theme', type => 'select', default => 'none', options => \&_theme_options },
+    { key => 'layout_theme', type => 'select', default => 'none', options => \&_theme_options },
 
-    { key => 'logo_url',    tab => 'global', group => 'logo', type => 'url',    default => '' },
-    { key => 'logo_height', tab => 'global', group => 'logo', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
-    { key => 'logo_width',  tab => 'global', group => 'logo', type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
+    { key => 'logo_url',    type => 'url',    default => '' },
+    { key => 'logo_height', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
+    { key => 'logo_width',  type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
 
-    { key => 'color_primary',    tab => 'global', group => 'colors', type => 'color', default => '#2b5c8a', token => '--cel-primary' },
-    { key => 'color_accent',     tab => 'global', group => 'colors', type => 'color', default => '#c8702a', token => '--cel-accent' },
-    { key => 'color_text',       tab => 'global', group => 'colors', type => 'color', default => '#1f2328', token => '--cel-text' },
-    { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg' },
-    { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary' },
+    { key => 'color_primary',    type => 'color', default => '#2b5c8a', token => '--cel-primary' },
+    { key => 'color_accent',     type => 'color', default => '#c8702a', token => '--cel-accent' },
+    { key => 'color_text',       type => 'color', default => '#1f2328', token => '--cel-text' },
+    { key => 'color_background', type => 'color', default => '#ffffff', token => '--cel-bg' },
+    { key => 'color_link',       type => 'color', default => '', token => '--cel-link', inherits => 'color_primary' },
 
-    { key => 'font_body',    tab => 'global', group => 'typography', type => 'select', default => 'theme',
+    { key => 'font_body',    type => 'select', default => 'theme',
       options => [ map { [$_] } qw( theme system serif humanist mono ) ],
       token => '--cel-font-body', font => '--cel-theme-font-body' },
-    { key => 'font_heading', tab => 'global', group => 'typography', type => 'select', default => 'theme',
+    { key => 'font_heading', type => 'select', default => 'theme',
       options => [ map { [$_] } qw( theme system serif humanist mono ) ],
       token => '--cel-font-heading', font => '--cel-theme-font-heading' },
-    { key => 'text_size',    tab => 'global', group => 'typography', type => 'number', default => 100, min => 80, max => 150, unit => '%',
+    { key => 'text_size',    type => 'number', default => 100, min => 80, max => 150, unit => '%',
       token => '--cel-text-size' },
 
-    { key => 'radius', tab => 'global', group => 'general', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
+    { key => 'radius', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
 
-    { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
-    { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
+    { key => 'header_bg',   type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
+    { key => 'header_text', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
 
-    { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary' },
-    { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary' },
+    { key => 'footer_bg',   type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary' },
+    { key => 'footer_text', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary' },
 );
 
 sub new {
@@ -132,6 +130,7 @@ sub _current_branch {
     return $branch =~ /^[A-Za-z0-9_-]+$/ ? $branch : '';
 }
 
+# the configure page 
 sub configure {
     my ( $self, $args ) = @_;
     my $cgi = $self->{cgi};
@@ -183,7 +182,7 @@ sub configure {
             name       => $themes->{$id} ? $theme->{name} : '',
             copied     => $copy ne '' ? 1 : 0,
             libraries  => $is_default ? [] : _library_choices( $id, $themes ),
-            layout     => $self->_config_layout( $theme, $is_default ),
+            fields     => $self->_form_fields( $theme, $is_default ),
         );
     }
     elsif ( $op eq 'delete_confirm' && $themes->{$id} ) {
@@ -406,38 +405,25 @@ sub _options {
     return ref $s->{options} eq 'CODE' ? $s->{options}->() : $s->{options};
 }
 
-sub _config_layout {
+sub _form_fields {
     my ( $self, $theme, $is_default ) = @_;
     my $values   = $self->settings($theme);
     my $defaults = $self->settings;
     my $derived  = _derived_values($values);
 
-    my @out;
-    my @page = grep { !$_->{global} } @SETTINGS;
-    my %seen;
-    for my $tab ( grep { !$seen{$_}++ } map { $_->{tab} } @page ) {
-        my @items = grep { $_->{tab} eq $tab } @page;
-        my ( @groups, %group );
-        for my $s (@items) {
-            my $g = $s->{group} // '';
-            unless ( $group{$g} ) {
-                $group{$g} = { id => $g, settings => [] };
-                push @groups, $group{$g};
-            }
-            my $key   = $s->{key};
-            my %item  = %$s;
-            my $value = $values->{$key};
-            $item{options}     = _options($s) if $s->{options};
-            $item{has_default} = !$is_default || $s->{inherits} ? 1 : 0;
-            $item{default}     = $is_default ? '' : $defaults->{$key};
-            $item{is_default}  = $is_default ? $value eq '' : !( $theme && exists $theme->{settings}{$key} );
-            $item{value}       = $value eq '' && $s->{inherits} ? $values->{ $s->{inherits} } // $derived->{ $s->{inherits} } : $value;
-            push @{ $group{$g}{settings} }, \%item;
-        }
-        push @out, { id => $tab, groups => \@groups };
+    my %fields;
+    for my $s ( grep { !$_->{global} } @SETTINGS ) {
+        my $key   = $s->{key};
+        my $value = $values->{$key};
+        my %field = %$s;
+        $field{options}     = _options($s) if $s->{options};
+        $field{has_default} = !$is_default || $s->{inherits} ? 1 : 0;
+        $field{default}     = $is_default ? '' : $defaults->{$key};
+        $field{is_default}  = $is_default ? $value eq '' : !( $theme && exists $theme->{settings}{$key} );
+        $field{value}       = $value eq '' && $s->{inherits} ? $values->{ $s->{inherits} } // $derived->{ $s->{inherits} } : $value;
+        $fields{$key} = \%field;
     }
-    return \@out;
+    return \%fields;
 }
 
 1;
-
