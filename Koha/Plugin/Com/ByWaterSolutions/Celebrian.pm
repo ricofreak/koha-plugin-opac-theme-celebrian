@@ -164,6 +164,7 @@ sub configure {
 
     if ( $op eq 'cud-delete' && $themes->{$id} ) {
         delete $themes->{$id};
+        $self->store_data( { themes => to_json($themes) } );
         $self->store_data( { active_theme => '' } ) if $id eq ( $self->retrieve_data('active_theme') // '' );
         return $self->_back( { message => 'theme_deleted' } );
     }
