@@ -88,12 +88,40 @@ a:focus {
 }
 
 #opac-main-search {
-    background: var(--cel-primary-soft);
+    background: var(--cel-search-bg);
     border-radius: var(--cel-radius);
 }
 
 #opac-main-search label {
-    color: var(--cel-text);
+    color: var(--cel-search-text);
+}
+
+#moresearches {
+    background: var(--cel-moresearches-bg);
+    padding-bottom: .25rem;
+    padding-top: .25rem;
+    color: var(--cel-moresearches-text);
+}
+
+#moresearches a {
+    color: var(--cel-moresearches-text);
+}
+
+#login fieldset.brief {
+    background: var(--cel-login-bg);
+    border-radius: var(--cel-radius);
+    padding: 1rem;
+}
+
+#login fieldset.brief,
+#login legend,
+#login label,
+#login a:not(.btn) {
+    color: var(--cel-login-text);
+}
+
+#login a:not(.btn) {
+    text-decoration: underline;
 }
 
 input[type="text"]:focus,
@@ -148,8 +176,14 @@ textarea:focus,
     color: var(--cel-on-accent);
 }
 
-.breadcrumb a {
-    color: var(--cel-link);
+.breadcrumb {
+    background-color: var(--cel-breadcrumb-bg);
+}
+
+.breadcrumb,
+.breadcrumb a,
+.breadcrumb-item.active {
+    color: var(--cel-breadcrumb-text);
 }
 
 #changelanguage,

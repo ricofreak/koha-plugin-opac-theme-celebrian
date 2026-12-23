@@ -139,7 +139,9 @@
             [% WRAPPER tabs_nav %]
                 [% WRAPPER tab_item tabname = "global" bt_active = 1 %]<span>Global</span>[% END %]
                 [% WRAPPER tab_item tabname = "navbar" %]<span>Top navigation bar</span>[% END %]
+                [% WRAPPER tab_item tabname = "search" %]<span>Main search bar</span>[% END %]
                 [% WRAPPER tab_item tabname = "moresearch" %]<span>More searches</span>[% END %]
+                [% WRAPPER tab_item tabname = "login" %]<span>Login box</span>[% END %]
                 [% WRAPPER tab_item tabname = "breadcrumb" %]<span>Breadcrumbs</span>[% END %]
                 [% WRAPPER tab_item tabname = "results" %]<span>Search results</span>[% END %]
                 [% WRAPPER tab_item tabname = "online" %]<span>Online resources</span>[% END %]
@@ -256,13 +258,62 @@
                         </ol>
                     </fieldset>
                 [% END %]
+                [% WRAPPER tab_panel tabname = "search" %]
+                    <fieldset class="rows">
+                        <legend>Main search bar</legend>
+                        <ol>
+                            <li>
+                                <label for="search_bg">Background:</label>
+                                <input type="color" id="search_bg" name="search_bg" value="[% fields.search_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_bg.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
+                                <label for="search_text">Text:</label>
+                                <input type="color" id="search_text" name="search_text" value="[% fields.search_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_text.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
+                                <label for="search_placeholder">Placeholder text:</label>
+                                <input type="text" id="search_placeholder" name="search_placeholder" value="[% fields.search_placeholder.value | html %]" size="50" maxlength="100" />
+                                <div class="hint">Shown in the search box before anyone types. Leave blank to keep Koha's.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
                 [% WRAPPER tab_panel tabname = "moresearch" %]
                     <fieldset class="rows">
                         <legend>More searches</legend>
                         <ol>
                             <li>
+                                <label for="moresearches_bg">Background:</label>
+                                <input type="color" id="moresearches_bg" name="moresearches_bg" value="[% fields.moresearches_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_bg.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
+                                <label for="moresearches_text">Text:</label>
+                                <input type="color" id="moresearches_text" name="moresearches_text" value="[% fields.moresearches_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_text.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
                                 <label for="moresearches_size">Text size:</label>
                                 <input type="number" id="moresearches_size" name="moresearches_size" value="[% fields.moresearches_size.value | html %]" min="[% fields.moresearches_size.min | html %]" max="[% fields.moresearches_size.max | html %]" step="1" /> %
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "login" %]
+                    <fieldset class="rows">
+                        <legend>Login box</legend>
+                        <ol>
+                            <li>
+                                <label for="login_bg">Background:</label>
+                                <input type="color" id="login_bg" name="login_bg" value="[% fields.login_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_bg.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
+                                <label for="login_text">Text:</label>
+                                <input type="color" id="login_text" name="login_text" value="[% fields.login_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_text.value | html %]" aria-label="Color code" />
                             </li>
                         </ol>
                     </fieldset>
@@ -271,6 +322,16 @@
                     <fieldset class="rows">
                         <legend>Breadcrumbs</legend>
                         <ol>
+                            <li>
+                                <label for="breadcrumb_bg">Background:</label>
+                                <input type="color" id="breadcrumb_bg" name="breadcrumb_bg" value="[% fields.breadcrumb_bg.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_bg.value | html %]" aria-label="Color code" />
+                            </li>
+                            <li>
+                                <label for="breadcrumb_text">Text:</label>
+                                <input type="color" id="breadcrumb_text" name="breadcrumb_text" value="[% fields.breadcrumb_text.value | html %]" />
+                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_text.value | html %]" aria-label="Color code" />
+                            </li>
                             <li>
                                 <label for="hide_breadcrumbs">Hide breadcrumbs on the home page:</label>
                                 <input type="checkbox" id="hide_breadcrumbs" name="hide_breadcrumbs" value="1" [% IF fields.hide_breadcrumbs.value %]checked="checked"[% END %] />

@@ -73,24 +73,21 @@ a.title,
    Search band and the "more searches" bar under it
    -------------------------------------------------------------------------- */
 #opac-main-search {
-    background: var(--cel-accent);
     border-radius: 0;
     margin-top: 0;
 }
 
 #opac-main-search label {
-    color: var(--cel-on-accent);
     text-transform: uppercase;
 }
 
 #moresearches {
-    background: var(--cel-primary);
     margin: 0;
     padding: 0;
 }
 
 #moresearches li {
-    border-left: 1px solid color-mix(in srgb, var(--cel-on-primary) 25%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--cel-moresearches-text) 25%, transparent);
     padding: 1rem;
 }
 
@@ -99,7 +96,6 @@ a.title,
 }
 
 #moresearches li a {
-    color: var(--cel-on-primary);
     font-family: var(--cel-font-heading);
     font-weight: 700;
     text-transform: uppercase;

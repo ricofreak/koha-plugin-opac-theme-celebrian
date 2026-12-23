@@ -27,7 +27,7 @@ our $metadata = {
 
 # These are the settings for the config page
 # key      = name of the setting
-# type     = form field type: boolean, color (hex), number, select, or url (for images)
+# type     = form field type: boolean, color (hex), number, select, text, or url (for images)
 # default  = the default value with Celebrían turned on but nothing else configured
 # global   = set to 1 if the setting is for the whole plugin and can't be changed per theme
 # min, max = lowest and highest number allowed
@@ -159,6 +159,67 @@ our @SETTINGS = (
         type    => 'color',
         default => '#ffffff',
         token   => '--cel-header-text',
+    },
+
+    # Main search bar
+    {
+        key     => 'search_bg',
+        type    => 'color',
+        default => '#eaeff3',
+        token   => '--cel-search-bg',
+    },
+    {
+        key     => 'search_text',
+        type    => 'color',
+        default => '#1f2328',
+        token   => '--cel-search-text',
+    },
+    {
+        key     => 'search_placeholder',
+        type    => 'text',
+        default => '',
+    },
+
+    # More searches
+    {
+        key     => 'moresearches_bg',
+        type    => 'color',
+        default => '#ffffff',
+        token   => '--cel-moresearches-bg',
+    },
+    {
+        key     => 'moresearches_text',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-moresearches-text',
+    },
+
+    # Login box
+    {
+        key     => 'login_bg',
+        type    => 'color',
+        default => '#ffffff',
+        token   => '--cel-login-bg',
+    },
+    {
+        key     => 'login_text',
+        type    => 'color',
+        default => '#1f2328',
+        token   => '--cel-login-text',
+    },
+
+    # Breadcrumbs
+    {
+        key     => 'breadcrumb_bg',
+        type    => 'color',
+        default => '#f3f3f3',
+        token   => '--cel-breadcrumb-bg',
+    },
+    {
+        key     => 'breadcrumb_text',
+        type    => 'color',
+        default => '#2b5c8a',
+        token   => '--cel-breadcrumb-text',
     },
 
     # Footer
@@ -448,12 +509,27 @@ sub _library_choices {
     ];
 }
 
-sub opac_head {
+sub _opac_settings {
     my ($self) = @_;
     my $themes = $self->themes;
-    my $values = $self->settings( _theme_for_library( $themes, _current_branch() )
+    return $self->settings( _theme_for_library( $themes, _current_branch() )
             || $themes->{ $self->retrieve_data('active_theme') // '' } );
+}
 
+# With Koha's Content-Security-Policy on, inline <style> and <script> need
+# the per-request nonce or the browser drops them.
+sub _nonce_attr {
+    my $nonce = eval {
+        require Koha::ContentSecurityPolicy;
+        my $csp = Koha::ContentSecurityPolicy->new;
+        $csp->is_enabled ? $csp->get_nonce : undef;
+    };
+    return ( $nonce && $nonce =~ /^[A-Za-z0-9+\/=_-]+$/ ) ? qq{ nonce="$nonce"} : '';
+}
+
+sub opac_head {
+    my ($self) = @_;
+    my $values = $self->_opac_settings;
     return '' unless $values->{theme_enabled};
 
     my $css = _css_tokens($values);
@@ -480,19 +556,27 @@ sub opac_head {
     Template->new->process( \( eval { $self->mbf_read('css/settings.css.tt') } // '' ), $values, \$layout );
     $layout = _inline($layout);
 
-    # With Koha's Content-Security-Policy on, inline <style> needs the
-    # per-request nonce or the browser drops it.
-    my $nonce = eval {
-        require Koha::ContentSecurityPolicy;
-        my $csp = Koha::ContentSecurityPolicy->new;
-        $csp->is_enabled ? $csp->get_nonce : undef;
-    };
-    my $attr = ( $nonce && $nonce =~ /^[A-Za-z0-9+\/=_-]+$/ ) ? qq{ nonce="$nonce"} : '';
+    my $attr = _nonce_attr();
 
     return qq{<style id="celebrian-base"$attr>\n$sheet\n</style>\n}
          . qq{<style id="celebrian-tokens"$attr>\n$css\n</style>\n}
          . ( $theme ? qq{<style id="celebrian-layout-theme"$attr>\n$theme\n</style>\n} : '' )
          . qq{<style id="celebrian-settings"$attr>\n$layout\n</style>\n};
+}
+
+sub opac_js {
+    my ($self) = @_;
+    my $values = $self->_opac_settings;
+    return '' unless $values->{theme_enabled} && $values->{search_placeholder} ne '';
+
+    # js/celebrian.js reads its settings from here.
+    my $settings = to_json( { search_placeholder => $values->{search_placeholder} } );
+    $settings =~ s/</\\u003c/g;    # so a setting can't close the script tag
+    my $script = $self->mbf_read('js/celebrian.js');
+    my $attr   = _nonce_attr();
+
+    # The braces keep our names out of Koha's own scripts.
+    return qq{<script$attr>\n{\nconst celebrian = $settings;\n$script\n}\n</script>\n};
 }
 
 sub _inline {
