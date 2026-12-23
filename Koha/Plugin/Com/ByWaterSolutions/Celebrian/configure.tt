@@ -139,6 +139,10 @@
             [% WRAPPER tabs_nav %]
                 [% WRAPPER tab_item tabname = "global" bt_active = 1 %]<span>Global</span>[% END %]
                 [% WRAPPER tab_item tabname = "navbar" %]<span>Top navigation bar</span>[% END %]
+                [% WRAPPER tab_item tabname = "moresearch" %]<span>More searches</span>[% END %]
+                [% WRAPPER tab_item tabname = "breadcrumb" %]<span>Breadcrumbs</span>[% END %]
+                [% WRAPPER tab_item tabname = "results" %]<span>Search results</span>[% END %]
+                [% WRAPPER tab_item tabname = "online" %]<span>Online resources</span>[% END %]
                 [% WRAPPER tab_item tabname = "footer" %]<span>Footer</span>[% END %]
             [% END %]
             [% WRAPPER tab_panels %]
@@ -228,6 +232,10 @@
                                 <label for="radius">Corner radius:</label>
                                 <input type="number" id="radius" name="radius" value="[% fields.radius.value | html %]" min="[% fields.radius.min | html %]" max="[% fields.radius.max | html %]" step="1" /> px
                             </li>
+                            <li>
+                                <label for="page_full_width">Remove the space on the left and right of the page:</label>
+                                <input type="checkbox" id="page_full_width" name="page_full_width" value="1" [% IF fields.page_full_width.value %]checked="checked"[% END %] />
+                            </li>
                         </ol>
                     </fieldset>
                 [% END %]
@@ -244,6 +252,189 @@
                                 <label for="header_text">Header text:</label>
                                 <input type="color" id="header_text" name="header_text" value="[% fields.header_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Color code" />
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "moresearch" %]
+                    <fieldset class="rows">
+                        <legend>More searches</legend>
+                        <ol>
+                            <li>
+                                <label for="moresearches_size">Text size:</label>
+                                <input type="number" id="moresearches_size" name="moresearches_size" value="[% fields.moresearches_size.value | html %]" min="[% fields.moresearches_size.min | html %]" max="[% fields.moresearches_size.max | html %]" step="1" /> %
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "breadcrumb" %]
+                    <fieldset class="rows">
+                        <legend>Breadcrumbs</legend>
+                        <ol>
+                            <li>
+                                <label for="hide_breadcrumbs">Hide breadcrumbs on the home page:</label>
+                                <input type="checkbox" id="hide_breadcrumbs" name="hide_breadcrumbs" value="1" [% IF fields.hide_breadcrumbs.value %]checked="checked"[% END %] />
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "results" %]
+                    <fieldset class="rows">
+                        <legend>Cover images</legend>
+                        <ol>
+                            <li>
+                                <label for="cover_width">Width:</label>
+                                <input type="number" id="cover_width" name="cover_width" value="[% fields.cover_width.value | html %]" min="[% fields.cover_width.min | html %]" max="[% fields.cover_width.max | html %]" step="1" /> px
+                                <div class="hint">0 leaves the width alone.</div>
+                            </li>
+                            <li>
+                                <label for="cover_height">Height:</label>
+                                <input type="number" id="cover_height" name="cover_height" value="[% fields.cover_height.value | html %]" min="[% fields.cover_height.min | html %]" max="[% fields.cover_height.max | html %]" step="1" /> px
+                                <div class="hint">0 leaves the height alone.</div>
+                            </li>
+                            <li>
+                                <label for="cover_padding">Padding:</label>
+                                <input type="number" id="cover_padding" name="cover_padding" value="[% fields.cover_padding.value | html %]" min="[% fields.cover_padding.min | html %]" max="[% fields.cover_padding.max | html %]" step="1" /> px
+                            </li>
+                            <li>
+                                <label for="cover_border">Add a border:</label>
+                                <input type="checkbox" id="cover_border" name="cover_border" value="1" [% IF fields.cover_border.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="cover_shadow">Add a shadow:</label>
+                                <input type="checkbox" id="cover_shadow" name="cover_shadow" value="1" [% IF fields.cover_shadow.value %]checked="checked"[% END %] />
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>Each result</legend>
+                        <ol>
+                            <li>
+                                <label for="result_availability">Availability:</label>
+                                <select id="result_availability" name="result_availability">
+                                    <option value="show" [% IF fields.result_availability.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_availability.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_availability.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_online_resources">Online resources:</label>
+                                <select id="result_online_resources" name="result_online_resources">
+                                    <option value="show" [% IF fields.result_online_resources.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_online_resources.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_online_resources.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_edition">Edition:</label>
+                                <select id="result_edition" name="result_edition">
+                                    <option value="show" [% IF fields.result_edition.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_edition.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_edition.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_type">Material type:</label>
+                                <select id="result_type" name="result_type">
+                                    <option value="show" [% IF fields.result_type.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_type.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_type.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_publisher">Publisher:</label>
+                                <select id="result_publisher" name="result_publisher">
+                                    <option value="show" [% IF fields.result_publisher.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_publisher.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_publisher.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_other_title">Other title:</label>
+                                <select id="result_other_title" name="result_other_title">
+                                    <option value="show" [% IF fields.result_other_title.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_other_title.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_other_title.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_diss_note">Dissertation note:</label>
+                                <select id="result_diss_note" name="result_diss_note">
+                                    <option value="show" [% IF fields.result_diss_note.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.result_diss_note.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.result_diss_note.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="result_ratings">Star ratings:</label>
+                                <select id="result_ratings" name="result_ratings">
+                                    <option value="show" [% IF fields.result_ratings.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="hide" [% IF fields.result_ratings.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="hide_responsibility">Hide the statement of responsibility:</label>
+                                <input type="checkbox" id="hide_responsibility" name="hide_responsibility" value="1" [% IF fields.hide_responsibility.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="action_buttons">Show Place hold, Save to lists and Add to cart as buttons:</label>
+                                <input type="checkbox" id="action_buttons" name="action_buttons" value="1" [% IF fields.action_buttons.value %]checked="checked"[% END %] />
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>Search filters</legend>
+                        <ol>
+                            <li>
+                                <label for="hide_facet_availability">Hide Availability:</label>
+                                <input type="checkbox" id="hide_facet_availability" name="hide_facet_availability" value="1" [% IF fields.hide_facet_availability.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_author">Hide Authors:</label>
+                                <input type="checkbox" id="hide_facet_author" name="hide_facet_author" value="1" [% IF fields.hide_facet_author.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_collection">Hide Collections:</label>
+                                <input type="checkbox" id="hide_facet_collection" name="hide_facet_collection" value="1" [% IF fields.hide_facet_collection.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_holding">Hide Holding libraries:</label>
+                                <input type="checkbox" id="hide_facet_holding" name="hide_facet_holding" value="1" [% IF fields.hide_facet_holding.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_itype">Hide Item types:</label>
+                                <input type="checkbox" id="hide_facet_itype" name="hide_facet_itype" value="1" [% IF fields.hide_facet_itype.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_location">Hide Locations:</label>
+                                <input type="checkbox" id="hide_facet_location" name="hide_facet_location" value="1" [% IF fields.hide_facet_location.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_series">Hide Series:</label>
+                                <input type="checkbox" id="hide_facet_series" name="hide_facet_series" value="1" [% IF fields.hide_facet_series.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_place">Hide Places:</label>
+                                <input type="checkbox" id="hide_facet_place" name="hide_facet_place" value="1" [% IF fields.hide_facet_place.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_topic">Hide Topics:</label>
+                                <input type="checkbox" id="hide_facet_topic" name="hide_facet_topic" value="1" [% IF fields.hide_facet_topic.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="hide_facet_title">Hide Titles:</label>
+                                <input type="checkbox" id="hide_facet_title" name="hide_facet_title" value="1" [% IF fields.hide_facet_title.value %]checked="checked"[% END %] />
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "online" %]
+                    <fieldset class="rows">
+                        <legend>Online resources</legend>
+                        <ol>
+                            <li>
+                                <label for="online_buttons">Show online resource links as buttons:</label>
+                                <input type="checkbox" id="online_buttons" name="online_buttons" value="1" [% IF fields.online_buttons.value %]checked="checked"[% END %] />
                             </li>
                         </ol>
                     </fieldset>

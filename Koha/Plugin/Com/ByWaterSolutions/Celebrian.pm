@@ -8,6 +8,7 @@ use base qw(Koha::Plugins::Base);
 use CGI;
 use JSON qw(to_json from_json);
 use File::Basename qw(dirname);
+use Template;
 use C4::Context;
 use Koha::Libraries;
 
@@ -173,6 +174,87 @@ our @SETTINGS = (
         default => '#ffffff',
         token   => '--cel-footer-text',
     },
+
+    # Page layout
+    {
+        key     => 'page_full_width',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'hide_breadcrumbs',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'moresearches_size',
+        type    => 'number',
+        default => 100,
+        min     => 60,
+        max     => 200,
+    },
+
+    # Covers in search results, 0 leaves the size alone
+    {
+        key     => 'cover_width',
+        type    => 'number',
+        default => 0,
+        min     => 0,
+        max     => 400,
+    },
+    {
+        key     => 'cover_height',
+        type    => 'number',
+        default => 0,
+        min     => 0,
+        max     => 600,
+    },
+    {
+        key     => 'cover_padding',
+        type    => 'number',
+        default => 0,
+        min     => 0,
+        max     => 40,
+    },
+    {
+        key     => 'cover_border',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'cover_shadow',
+        type    => 'boolean',
+        default => 0,
+    },
+
+    # Buttons
+    {
+        key     => 'action_buttons',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'online_buttons',
+        type    => 'boolean',
+        default => 0,
+    },
+
+    # Parts of each search result: show it, hide its label, or hide it
+    (
+        map { +{ key => "result_$_", type => 'select', default => 'show', options => [ ['show'], ['nolabel'], ['hide'] ] } }
+            qw( availability online_resources edition type publisher other_title diss_note ratings )
+    ),
+    {
+        key     => 'hide_responsibility',
+        type    => 'boolean',
+        default => 0,
+    },
+
+    # Search filters to hide
+    (
+        map { +{ key => "hide_facet_$_", type => 'boolean', default => 0 } }
+            qw( availability author collection holding itype location series place topic title )
+    ),
 );
 
 sub new {
@@ -393,6 +475,11 @@ sub opac_head {
     my $theme = $values->{layout_theme} eq 'none' ? ''
               : _inline( eval { $self->mbf_read("themes/$values->{layout_theme}.css") } );
 
+    # The layout settings load last so they win over the layout style.
+    my $layout = '';
+    Template->new->process( \( eval { $self->mbf_read('css/settings.css.tt') } // '' ), $values, \$layout );
+    $layout = _inline($layout);
+
     # With Koha's Content-Security-Policy on, inline <style> needs the
     # per-request nonce or the browser drops it.
     my $nonce = eval {
@@ -404,7 +491,8 @@ sub opac_head {
 
     return qq{<style id="celebrian-base"$attr>\n$sheet\n</style>\n}
          . qq{<style id="celebrian-tokens"$attr>\n$css\n</style>\n}
-         . ( $theme ? qq{<style id="celebrian-layout-theme"$attr>\n$theme\n</style>\n} : '' );
+         . ( $theme ? qq{<style id="celebrian-layout-theme"$attr>\n$theme\n</style>\n} : '' )
+         . qq{<style id="celebrian-settings"$attr>\n$layout\n</style>\n};
 }
 
 sub _inline {

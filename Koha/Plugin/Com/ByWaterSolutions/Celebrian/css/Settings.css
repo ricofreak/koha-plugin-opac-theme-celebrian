@@ -1,0 +1,260 @@
+/* Page layout */
+[% IF page_full_width %]
+#wrapper {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.main {
+    margin-left: 0;
+    margin-right: 0;
+}
+[% END %]
+
+[% IF hide_breadcrumbs %]
+#opac-main .breadcrumbs {
+    display: none;
+}
+[% END %]
+
+[% IF moresearches_size != 100 %]
+#moresearches {
+    font-size: [% moresearches_size %]%;
+}
+[% END %]
+
+/* Covers in search results */
+[% IF cover_width %]
+#results .covercol .cover-image img {
+    width: [% cover_width %]px;
+    max-width: none;
+}
+[% END %]
+
+[% IF cover_height %]
+#results .covercol .cover-image img {
+    height: [% cover_height %]px;
+    max-height: none;
+}
+[% END %]
+
+[% IF cover_width && cover_height %]
+#results .covercol .cover-image img {
+    object-fit: contain;
+}
+[% END %]
+
+[% IF cover_padding %]
+#results .covercol .cover-image img {
+    box-sizing: content-box;
+    padding: [% cover_padding %]px;
+}
+[% END %]
+
+[% IF cover_border %]
+#results .covercol .cover-image img {
+    border: 1px solid var(--cel-border);
+}
+[% END %]
+
+[% IF cover_shadow %]
+#results .covercol .cover-image img {
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, .35);
+}
+[% END %]
+
+/* Buttons */
+[% IF action_buttons %]
+.actions-menu .actions a.btn {
+    background: var(--cel-primary);
+    border: 1px solid var(--cel-primary-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-primary);
+    margin: 0 .25rem .25rem 0;
+    padding: .25rem .75rem;
+    text-decoration: none;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+}
+
+.actions-menu .actions a.btn i.fa,
+.actions-menu .actions a.btn i.fa-solid {
+    color: inherit;
+}
+[% END %]
+
+[% IF online_buttons %]
+.online_resources a {
+    background: var(--cel-accent);
+    border: 1px solid var(--cel-accent-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-accent);
+    display: inline-block;
+    padding: .25rem .75rem;
+    text-decoration: none;
+}
+
+.online_resources a:hover,
+.online_resources a:focus {
+    background: var(--cel-accent-strong);
+    color: var(--cel-on-accent);
+}
+
+.online_resources a::before {
+    content: "\f0ed";
+    font: var(--fa-font-solid);
+    margin-right: .4em;
+}
+[% END %]
+
+/* Parts of each search result */
+[% IF result_availability == 'hide' %]
+#results .results_summary.availability {
+    display: none;
+}
+[% ELSIF result_availability == 'nolabel' %]
+#results .results_summary.availability .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_online_resources == 'hide' %]
+#results .results_summary.online_resources {
+    display: none;
+}
+[% ELSIF result_online_resources == 'nolabel' %]
+#results .results_summary.online_resources .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_edition == 'hide' %]
+#results .results_summary.edition {
+    display: none;
+}
+[% ELSIF result_edition == 'nolabel' %]
+#results .results_summary.edition .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_type == 'hide' %]
+#results .results_summary.type {
+    display: none;
+}
+[% ELSIF result_type == 'nolabel' %]
+#results .results_summary.type .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_publisher == 'hide' %]
+#results .results_summary.publisher {
+    display: none;
+}
+[% ELSIF result_publisher == 'nolabel' %]
+#results .results_summary.publisher .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_other_title == 'hide' %]
+#results .results_summary.other_title {
+    display: none;
+}
+[% ELSIF result_other_title == 'nolabel' %]
+#results .results_summary.other_title .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_diss_note == 'hide' %]
+#results .results_summary.diss_note {
+    display: none;
+}
+[% ELSIF result_diss_note == 'nolabel' %]
+#results .results_summary.diss_note .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_ratings == 'hide' %]
+#results .results_summary.ratings,
+#results [id^="rating_total_"] {
+    display: none;
+}
+[% END %]
+
+[% IF hide_responsibility %]
+#results .title_resp_stmt {
+    display: none;
+}
+[% END %]
+
+/* Search filters. Zebra and Elasticsearch use different ids for some. */
+[% IF hide_facet_availability %]
+#search-facets #availability_facet {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_author %]
+#search-facets #au_id,
+#search-facets #author_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_collection %]
+#search-facets #ccode_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_holding %]
+#search-facets #holdingbranch_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_itype %]
+#search-facets #itype_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_location %]
+#search-facets #location_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_series %]
+#search-facets #se_id,
+#search-facets #title-series_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_place %]
+#search-facets #su-geo_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_topic %]
+#search-facets #su-to_id,
+#search-facets #subject_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_title %]
+#search-facets #su-ut_id {
+    display: none;
+}
+[% END %]
