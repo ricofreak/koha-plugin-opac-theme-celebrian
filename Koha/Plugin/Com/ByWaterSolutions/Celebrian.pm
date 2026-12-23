@@ -37,11 +37,11 @@ our @SETTINGS = (
     { key => 'logo_height', tab => 'global', group => 'logo', type => 'number', default => 50,  min => 20, max => 150, unit => 'px', token => '--cel-logo-height' },
     { key => 'logo_width',  tab => 'global', group => 'logo', type => 'number', default => 200, min => 40, max => 500, unit => 'px', token => '--cel-logo-width' },
 
-    { key => 'color_primary',    tab => 'global', group => 'colors', type => 'color', default => '#2b5c8a', token => '--cel-primary', contrast => 'auto' },
-    { key => 'color_accent',     tab => 'global', group => 'colors', type => 'color', default => '#c8702a', token => '--cel-accent', contrast => 'auto' },
-    { key => 'color_text',       tab => 'global', group => 'colors', type => 'color', default => '#1f2328', token => '--cel-text', contrast => 'color_background' },
-    { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg', contrast => 'color_text' },
-    { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary', contrast => 'color_background' },
+    { key => 'color_primary',    tab => 'global', group => 'colors', type => 'color', default => '#2b5c8a', token => '--cel-primary' },
+    { key => 'color_accent',     tab => 'global', group => 'colors', type => 'color', default => '#c8702a', token => '--cel-accent' },
+    { key => 'color_text',       tab => 'global', group => 'colors', type => 'color', default => '#1f2328', token => '--cel-text' },
+    { key => 'color_background', tab => 'global', group => 'colors', type => 'color', default => '#ffffff', token => '--cel-bg' },
+    { key => 'color_link',       tab => 'global', group => 'colors', type => 'color', default => '', token => '--cel-link', inherits => 'color_primary' },
 
     { key => 'font_body',    tab => 'global', group => 'typography', type => 'select', default => 'theme',
       options => [ map { [$_] } qw( theme system serif humanist mono ) ],
@@ -55,11 +55,11 @@ our @SETTINGS = (
     { key => 'radius', tab => 'global', group => 'general', type => 'number', default => 6, min => 0, max => 24, unit => 'px', token => '--cel-radius' },
 
     # Area overrides. Empty value = inherit from the Global tab.
-    { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary', contrast => 'header_text' },
-    { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary', contrast => 'header_bg' },
+    { key => 'header_bg',   tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-bg',   inherits => 'color_primary' },
+    { key => 'header_text', tab => 'navbar', group => 'navbar', type => 'color', default => '', token => '--cel-header-text', inherits => 'on_primary' },
 
-    { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary', contrast => 'footer_text' },
-    { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary', contrast => 'footer_bg' },
+    { key => 'footer_bg',   tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-bg',   inherits => 'color_primary' },
+    { key => 'footer_text', tab => 'footer', group => 'footer', type => 'color', default => '', token => '--cel-footer-text', inherits => 'on_primary' },
 );
 
 sub new {

@@ -91,7 +91,7 @@
     [%- END -%]
 [% END %]
 
-[%# One setting: label, input, "Use default", contrast badge, help text %]
+[%# One setting: label, input, "Use default", help text %]
 [% BLOCK setting_row %]
     <li data-setting="[% s.key | html %]" data-default="[% s.default | html %]" data-follows="[% s.inherits | html %]">
         <label for="[% s.key | html %]">[% INCLUDE setting_label id = s.key %]:</label>
@@ -115,12 +115,6 @@
         [% END %]
         [% IF s.has_default %]
             <label class="yesno"><input type="checkbox" class="use-default" name="[% s.key | html %]_default" value="1" [% IF s.is_default %]checked="checked"[% END %] /> Use default</label>
-        [% END %]
-        [% IF s.contrast %]
-            <span class="badge" data-contrast="[% s.contrast | html %]" hidden>
-                [% IF s.contrast == 'auto' %]Contrast with its text[% ELSE %]Contrast with [% INCLUDE setting_label id = s.contrast %][% END %]:
-                <span class="contrast-ratio"></span>:1<span class="contrast-low">, too low</span>
-            </span>
         [% END %]
         [% hint = INCLUDE setting_hint id = s.key %]
         [% IF hint %]<div class="hint">[% hint | $raw %]</div>[% END %]
@@ -164,14 +158,14 @@
             <thead>
                 <tr>
                     <th>Theme</th>
-                    <th>Libraries</th>
+                    <th>Branches using this theme </th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td>Default theme</td>
-                    <td>All libraries without their own theme</td>
+                    <td>Any branch without its own theme</td>
                     <td class="actions">
                         <a class="btn btn-default btn-xs" href="[% page | $raw %]&amp;op=add_form&amp;theme_id=default"><i class="fa-solid fa-pencil" aria-hidden="true"></i> Edit</a>
                     </td>
@@ -317,7 +311,7 @@
                 return contrast(hex, "#ffffff") >= contrast(hex, "#1f2328") ? "#ffffff" : "#1f2328";
             }
 
-            // Show what each default works out to, then update the badges.
+            // Show what each default works out to.
             function refresh() {
                 Object.keys(rows).forEach(function (key) {
                     var row = rows[key];
@@ -331,17 +325,6 @@
                     }
                     var code = row.querySelector(".color-code");
                     if (code) code.value = input(row).value;
-                });
-                form.querySelectorAll("[data-contrast]").forEach(function (badge) {
-                    var color = input(badge.closest("li")).value;
-                    var other = badge.dataset.contrast === "auto" ? readableOn(color) : input(rows[badge.dataset.contrast]).value;
-                    var ratio = contrast(color, other);
-                    var ok = ratio >= 4.5;
-                    badge.querySelector(".contrast-ratio").textContent = (Math.floor(ratio * 10) / 10).toFixed(1);
-                    badge.querySelector(".contrast-low").hidden = ok;
-                    badge.classList.toggle("text-bg-success", ok);
-                    badge.classList.toggle("text-bg-danger", !ok);
-                    badge.hidden = false;
                 });
             }
 
