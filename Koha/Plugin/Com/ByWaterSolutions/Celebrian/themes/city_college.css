@@ -1,0 +1,285 @@
+/*
+Name: City College
+Description: Made for an academic library, based on Grove City OPAC
+*/
+
+/* No colors of its own, only --cel-* variables, and no !important. */
+
+/* --------------------------------------------------------------------------
+   Page: edge to edge, square corners
+   -------------------------------------------------------------------------- */
+#wrapper {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.btn,
+.form-control,
+.form-select,
+input,
+select {
+    border-radius: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Header: More searches is a full-width bar above the search box
+   -------------------------------------------------------------------------- */
+#header-region > .container-fluid,
+.container-fluid:has(> .row > .col > #opaccredits),
+.col:has(> #opacheader),
+.col:has(> #opaccredits) {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#header-region > .container-fluid > .row,
+.row:has(> .col > #opaccredits) {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* The library's own header and footer HTML sit on solid bands. */
+#opacheader,
+#opaccredits,
+#opaccredits a {
+    background: var(--cel-primary);
+    color: var(--cel-on-primary);
+}
+
+#opaccredits {
+    padding: 1rem 5rem;
+}
+
+#opaccredits p {
+    margin-bottom: 5px;
+}
+
+#wrapper > .container-fluid:has(#moresearches) {
+    display: flex;
+    flex-direction: column;
+}
+
+#wrapper > .container-fluid > .row:has(> #moresearches) {
+    order: -1;
+}
+
+#moresearches {
+    margin: 0;
+    padding: 0 .5rem;
+}
+
+#moresearches li,
+#moresearches a {
+    padding: .5rem;
+}
+
+#moresearches li::after {
+    content: "";
+}
+
+#moresearches a {
+    text-transform: uppercase;
+}
+
+.col:has(> #opac-main-search) {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#opac-main-search {
+    border-radius: 0;
+    margin: 0;
+}
+
+#opac-main-search .order-2 {
+    padding-right: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons: accent for the main ones, primary for the ones on each result
+   -------------------------------------------------------------------------- */
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+    background: var(--cel-accent);
+    border-color: var(--cel-accent-strong);
+    border-radius: 0;
+    color: var(--cel-on-accent);
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:not(:disabled, .disabled).active,
+.btn-primary:not(:disabled, .disabled):active,
+.btn-primary:not(:disabled, .disabled):focus {
+    background: var(--cel-accent-strong);
+    border-color: var(--cel-accent-strong);
+    color: var(--cel-on-accent);
+}
+
+.actions-menu .actions a.btn {
+    background: var(--cel-primary);
+    border: 1px solid var(--cel-primary);
+    border-radius: 0;
+    color: var(--cel-on-primary);
+    font-size: .875rem;
+    margin: 0 .5rem .5rem 0;
+    padding: .25rem 2em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: .3s;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+}
+
+.actions-menu .actions a.btn i.fa {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Search filters
+   -------------------------------------------------------------------------- */
+#search-facets h2 {
+    margin-bottom: 0;
+}
+
+#search-facets .menu-collapse-toggle {
+    background: var(--cel-primary);
+    color: var(--cel-on-primary);
+    text-transform: uppercase;
+}
+
+#search-facets .menu-collapse {
+    padding: 0;
+}
+
+/* On phones Koha closes this list, so only lay it out where it's open. */
+@media (min-width: 992px) {
+    #search-facets .menu-collapse {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+#search-facets h3,
+#search-facets .facet-toggle,
+#search-facets .facet-static {
+    background: color-mix(in srgb, var(--cel-text) 8%, var(--cel-bg));
+    color: var(--cel-text);
+    display: block;
+    font-size: 1em;
+    margin: 0;
+    padding: 5px;
+    text-transform: uppercase;
+}
+
+#search-facets a {
+    text-decoration: none;
+}
+
+/* Order. Zebra and Elasticsearch use different ids for some. */
+#availability_facet { order: 1; }
+#holdingbranch_id { order: 2; }
+#homebranch_id { order: 3; }
+#itype_id { order: 4; }
+#location_id { order: 5; }
+#author_id, #au_id { order: 6; }
+#ccode_id { order: 7; }
+#su-geo_id { order: 8; }
+#title-series_id, #se_id { order: 9; }
+#subject_id, #su-to_id { order: 10; }
+#genre_id { order: 11; }
+#ln_id { order: 12; }
+
+/* --------------------------------------------------------------------------
+   Record page
+   -------------------------------------------------------------------------- */
+#ulactioncontainer #action {
+    background: var(--cel-primary);
+}
+
+#ulactioncontainer #action a,
+#ulactioncontainer #action i {
+    color: var(--cel-on-primary);
+}
+
+#ulactioncontainer #action .dropdown-menu a,
+#ulactioncontainer #action .dropdown-menu i {
+    color: var(--cel-text);
+}
+
+/* --------------------------------------------------------------------------
+   Tabs a library adds to its home page
+   -------------------------------------------------------------------------- */
+#OpacMainUserBlock .nav-tabs {
+    border: none;
+    justify-content: center;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link {
+    background: none;
+    border: 1px solid var(--cel-primary);
+    border-radius: 0;
+    color: var(--cel-primary);
+    font-size: 1rem;
+    margin: 0 1em 0 0;
+    text-transform: uppercase;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link.active {
+    background: var(--cel-accent);
+    border-color: var(--cel-accent);
+    color: var(--cel-on-accent);
+    font-weight: 700;
+    padding-left: 2em;
+    padding-right: 2em;
+}
+
+#OpacMainUserBlock .tab-content {
+    border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Boxes: <div class="content_box"> with an h4 title, for links or hours
+   -------------------------------------------------------------------------- */
+.content_box {
+    background: var(--cel-bg);
+    border: 1px solid var(--cel-border);
+    box-shadow: 0 8px 6px -6px #aaa;
+    margin-bottom: 1rem;
+}
+
+.content_box h4 {
+    background: var(--cel-primary);
+    color: var(--cel-on-primary);
+    font-size: 1rem;
+    padding: .25em;
+}
+
+.content_box ul {
+    list-style: none;
+    padding-left: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   Small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 610px) {
+    #opaccredits {
+        padding: 1rem;
+    }
+
+    .bibliocol {
+        display: block;
+    }
+
+    .actions-menu .actions a.btn {
+        padding-left: .5em;
+        padding-right: .5em;
+    }
+}
+

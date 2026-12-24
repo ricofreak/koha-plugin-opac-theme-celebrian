@@ -158,7 +158,8 @@
     display: none;
 }
 [% ELSIF result_publisher == 'nolabel' %]
-#results .results_summary.publisher .label {
+#results .results_summary.publisher .label,
+#results .results_summary.rda264 .label {
     display: none;
 }
 [% END %]
