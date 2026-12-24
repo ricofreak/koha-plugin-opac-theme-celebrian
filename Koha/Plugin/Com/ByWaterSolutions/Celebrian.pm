@@ -12,6 +12,8 @@ use Template;
 use C4::Context;
 use Koha::Libraries;
 
+use C4::Scrubber;
+
 our $VERSION = "0.0.2";
 
 our $metadata = {
@@ -51,6 +53,19 @@ our @SETTINGS = (
         type    => 'select',
         default => 'none',
         options => \&_theme_options,
+    },
+
+    # library name
+    {
+        key     => 'library_name',
+        type    => 'text',
+        default => '',
+    },
+    {
+        key     => 'library_name_position',
+        type    => 'select',
+        default => 'header',
+        options => [ ['header'], ['below'] ],
     },
 
     # Logo
@@ -597,10 +612,13 @@ sub opac_head {
 sub opac_js {
     my ($self) = @_;
     my $values = $self->_opac_settings;
-    return '' unless $values->{theme_enabled} && $values->{search_placeholder} ne '';
+    return '' unless $values->{theme_enabled};
 
-    # js/celebrian.js reads its settings from here.
-    my $settings = to_json( { search_placeholder => $values->{search_placeholder} } );
+    # settings that requite celebrian.js get read here
+    my %settings = map { $_ => $values->{$_} } qw( search_placeholder library_name library_name_position );
+    return '' if $settings{search_placeholder} eq '' && $settings{library_name} eq '';
+    my $settings = to_json( \%settings );
+
     $settings =~ s/</\\u003c/g;    # so a setting can't close the script tag
     my $script = $self->mbf_read('js/celebrian.js');
     my $attr   = _nonce_attr();
@@ -670,6 +688,7 @@ sub _readable_on {
     return ( 1.05 / ( $L + 0.05 ) ) >= ( ( $L + 0.05 ) / ( $dark + 0.05 ) ) ? '#ffffff' : '#1f2328';
 }
 
+# a subroutine for sanatizing the various inputs
 sub _clean_setting {
     my ( $s, $raw ) = @_;
     $raw = '' unless defined $raw;
@@ -696,7 +715,10 @@ sub _clean_setting {
         return $raw if $raw eq '' || $raw =~ m{^(https?://|/)[^\s"'<>()]*$};
         return $s->{default};
     }
-    return $raw;
+
+    # for text: C4::Scrubber's default removes all HTML
+    return '' if $raw eq '';
+    return substr( C4::Scrubber->new->scrub($raw), 0, 100 );
 }
 
 sub _options {

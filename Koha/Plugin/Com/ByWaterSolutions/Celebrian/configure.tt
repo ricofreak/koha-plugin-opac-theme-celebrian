@@ -322,6 +322,23 @@
                 [% END %]
                 [% WRAPPER tab_panel tabname = "logo" %]
                     <fieldset class="rows">
+                        <legend>Library name</legend>
+                        <ol>
+                            <li>
+                                <label for="library_name">Library name:</label>
+                                <input type="text" id="library_name" name="library_name" value="[% fields.library_name.value | html %]" size="50" maxlength="100" />
+                                <div class="hint">Plain text only. Leave blank to show nothing.</div>
+                            </li>
+                            <li>
+                                <label for="library_name_position">Show it:</label>
+                                <select id="library_name_position" name="library_name_position">
+                                    <option value="header" [% IF fields.library_name_position.value == 'header' %]selected="selected"[% END %]>In the header</option>
+                                    <option value="below" [% IF fields.library_name_position.value == 'below' %]selected="selected"[% END %]>Between the header and the search box</option>
+                                </select>
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
                         <legend>Logo</legend>
                         <ol>
                             <li>

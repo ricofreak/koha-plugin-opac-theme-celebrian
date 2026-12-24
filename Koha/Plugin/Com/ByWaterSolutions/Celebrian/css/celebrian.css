@@ -211,3 +211,26 @@ textarea:focus,
 #changelanguage a {
     color: var(--cel-footer-text);
 }
+
+#celebrian-library-name {
+    font-family: var(--cel-font-heading);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    padding: .75rem 1rem;
+}
+
+#header-region #celebrian-library-name {
+    align-self: center;
+    color: var(--cel-header-text);
+    font-size: 1.25rem;
+    padding: .25rem 1rem;
+}
+
+@media (max-width: 575px) {
+    #header-region #celebrian-library-name {
+        font-size: 1rem;
+        padding: .25rem .5rem;
+    }
+}
