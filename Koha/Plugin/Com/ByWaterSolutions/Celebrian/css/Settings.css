@@ -153,7 +153,8 @@
 [% END %]
 
 [% IF result_publisher == 'hide' %]
-#results .results_summary.publisher {
+#results .results_summary.publisher,
+#results .results_summary.rda264 {
     display: none;
 }
 [% ELSIF result_publisher == 'nolabel' %]

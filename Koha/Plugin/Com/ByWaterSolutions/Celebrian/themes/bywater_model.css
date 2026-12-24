@@ -1,0 +1,348 @@
+/*
+Name: ByWater Model
+Description: Based on ByWater's model site, model.bywatersolutions.com
+*/
+
+/* Used when Font / Heading font is left on "Layout style's font". */
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Quantico:wght@400;700&display=swap");
+
+:where(:root) {
+    --cel-theme-font-body: "Nunito Sans", system-ui, sans-serif;
+    --cel-theme-font-heading: "Quantico", system-ui, sans-serif;
+}
+
+/* No colors of its own, only --cel-* variables, and no !important. */
+
+/* --------------------------------------------------------------------------
+   Page: a gradient from primary to accent, with the page on top of it
+   -------------------------------------------------------------------------- */
+body {
+    background-image: linear-gradient(to right, var(--cel-primary), var(--cel-accent));
+}
+
+#wrapper {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+#wrapper > .container-fluid,
+#wrapper > #celebrian-library-name,
+#opaccredits {
+    background: var(--cel-bg);
+}
+
+.main {
+    background-color: var(--cel-bg);
+    border: none;
+    display: flow-root;
+    margin: 0 0 15px;
+}
+
+/* --------------------------------------------------------------------------
+   Headings: capitals, with a line under the login box heading
+   -------------------------------------------------------------------------- */
+h1,
+#login legend,
+#user_summary h2 {
+    font-family: var(--cel-font-heading);
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: 1.5em;
+}
+
+#login legend,
+#user_summary h2 {
+    font-size: 1rem;
+    padding-left: 0;
+}
+
+#login legend::after,
+#user_summary h2::after {
+    background-color: currentColor;
+    content: "";
+    display: block;
+    height: 2px;
+    margin: .125em 0 1em;
+}
+
+.modal-title {
+    text-transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   Header and search
+   -------------------------------------------------------------------------- */
+#cart-list-nav,
+#members,
+#langmenu {
+    font-family: var(--cel-font-heading);
+    text-transform: uppercase;
+}
+
+#cart-list-nav .dropdown-menu,
+#members .dropdown-menu {
+    text-transform: none;
+}
+
+#opac-main-search {
+    border-radius: 0;
+    margin: 0;
+    padding: 1rem .5rem;
+}
+
+#moresearches {
+    margin: 0;
+}
+
+#moresearches li::after {
+    content: "";
+}
+
+#moresearches a {
+    font-size: 1.125em;
+    padding-right: 1em;
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons: outlined, square, capitals
+   -------------------------------------------------------------------------- */
+.btn {
+    border-radius: 0;
+    font-family: var(--cel-font-heading);
+    text-transform: uppercase;
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited,
+.actions-menu .actions a.btn {
+    background: none;
+    border: 1px solid var(--cel-accent);
+    border-radius: 0;
+    color: var(--cel-primary);
+    padding-left: 2em;
+    padding-right: 2em;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:not(:disabled, .disabled).active,
+.btn-primary:not(:disabled, .disabled):active,
+.btn-primary:not(:disabled, .disabled):focus,
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: var(--cel-primary);
+    border-color: var(--cel-primary);
+    color: var(--cel-on-primary);
+}
+
+.actions-menu .actions a.btn {
+    border-color: var(--cel-primary);
+    font-size: .875rem;
+    margin: 0 .5rem .5rem 0;
+}
+
+.actions-menu .actions a.btn i.fa {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Login box
+   -------------------------------------------------------------------------- */
+#login {
+    max-width: none;
+}
+
+#login fieldset.brief {
+    border-radius: 0;
+}
+
+#login .btn-primary {
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Search results
+   -------------------------------------------------------------------------- */
+#results .covercol .cover-image img {
+    height: 200px;
+    object-fit: contain;
+    width: 135px;
+}
+
+#results .availability .label {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.rsssearchlink,
+.rsssearchicon {
+    display: none;
+}
+
+#search-facets h2 {
+    margin-bottom: 0;
+}
+
+#search-facets .menu-collapse-toggle {
+    background: var(--cel-primary);
+    color: var(--cel-on-primary);
+    font-family: var(--cel-font-heading);
+    text-transform: uppercase;
+}
+
+#search-facets .menu-collapse {
+    padding: 0;
+}
+
+#search-facets h3,
+#search-facets .facet-toggle,
+#search-facets .facet-static {
+    background: color-mix(in srgb, var(--cel-text) 8%, var(--cel-bg));
+    color: var(--cel-text);
+    display: block;
+    font-size: 1em;
+    margin: 0;
+    padding: 5px;
+    text-transform: uppercase;
+}
+
+#search-facets a {
+    text-decoration: none;
+}
+
+/* A checkbox in front of each filter */
+#search-facets .facet-label a::before {
+    border: 1px solid currentColor;
+    content: "";
+    display: inline-block;
+    height: .75em;
+    margin-right: .5em;
+    width: .75em;
+}
+
+#search-facets .facet-label a:hover::before {
+    background: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   Record page and tables
+   -------------------------------------------------------------------------- */
+#catalogue_detail_biblio {
+    background: color-mix(in srgb, var(--cel-text) 5%, var(--cel-bg));
+    padding: 1rem;
+}
+
+#biblio-cover-slider {
+    background: none;
+}
+
+/* Print, cite, save and the other actions */
+#ulactioncontainer #action {
+    background: var(--cel-primary);
+}
+
+#ulactioncontainer #action a,
+#ulactioncontainer #action i {
+    color: var(--cel-on-primary);
+}
+
+#ulactioncontainer #action .dropdown-menu a,
+#ulactioncontainer #action .dropdown-menu i {
+    color: var(--cel-text);
+}
+
+.dataTable th,
+.dataTables_wrapper table th,
+#holdingst th {
+    background: var(--cel-primary);
+    border: none;
+    color: var(--cel-on-primary);
+    font-family: var(--cel-font-heading);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+#bibliodescriptions .nav-tabs {
+    border-bottom: none;
+}
+
+#bibliodescriptions .nav-tabs .nav-link {
+    background: none;
+    border: none;
+    border-bottom: 4px solid color-mix(in srgb, var(--cel-text) 30%, var(--cel-bg));
+    border-radius: 0;
+    color: color-mix(in srgb, var(--cel-text) 65%, var(--cel-bg));
+    margin-right: 1rem;
+    padding: 5px 5px 8px;
+}
+
+#bibliodescriptions .nav-tabs .nav-link:hover,
+#bibliodescriptions .nav-tabs .nav-link.active {
+    border-bottom-color: var(--cel-primary);
+    color: var(--cel-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Tabs a library adds to its home page
+   -------------------------------------------------------------------------- */
+#OpacMainUserBlock .nav-tabs {
+    border: none;
+    justify-content: center;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link {
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--cel-text) 30%, var(--cel-bg));
+    border-radius: 0;
+    color: color-mix(in srgb, var(--cel-text) 65%, var(--cel-bg));
+    font-family: var(--cel-font-heading);
+    margin: 0 1em 0 0;
+    padding-left: 2em;
+    padding-right: 2em;
+    text-transform: uppercase;
+}
+
+#OpacMainUserBlock .nav-tabs .nav-link:hover,
+#OpacMainUserBlock .nav-tabs .nav-link.active {
+    border-color: var(--cel-accent);
+    color: var(--cel-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+    #wrapper {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+
+    #results .covercol .cover-image img {
+        height: auto;
+        width: 90px;
+    }
+
+    .actions-menu .actions a.btn {
+        padding-left: .5em;
+        padding-right: .5em;
+    }
+
+    #OpacMainUserBlock .nav-tabs {
+        flex-direction: column;
+        gap: .75rem;
+    }
+
+    #OpacMainUserBlock .nav-tabs .nav-link {
+        margin-right: 0;
+        width: 100%;
+    }
+}

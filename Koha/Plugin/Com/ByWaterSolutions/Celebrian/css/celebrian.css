@@ -57,6 +57,10 @@ h1, h2, h3, h4, h5, h6,
     font-family: var(--cel-font-heading);
 }
 
+.main {
+    background-color: var(--cel-bg);
+}
+
 a {
     color: var(--cel-link);
 }
