@@ -35,6 +35,7 @@ our $metadata = {
 # options  = the choices for a select
 # token    = the CSS variable it sets, e.g. --cel-primary
 # font     = the CSS variable for the layout style's own font, used when 'theme' is picked
+# area     = part of the page this color is for, only used when that area is set to its own colors
 our @SETTINGS = (
     # The main on or off switch for the plugin
     {
@@ -153,12 +154,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#2b5c8a',
         token   => '--cel-header-bg',
+        area    => 'header',
     },
     {
         key     => 'header_text',
         type    => 'color',
         default => '#ffffff',
         token   => '--cel-header-text',
+        area    => 'header',
     },
 
     # Main search bar
@@ -167,12 +170,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#eaeff3',
         token   => '--cel-search-bg',
+        area    => 'search',
     },
     {
         key     => 'search_text',
         type    => 'color',
         default => '#1f2328',
         token   => '--cel-search-text',
+        area    => 'search',
     },
     {
         key     => 'search_placeholder',
@@ -186,12 +191,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#ffffff',
         token   => '--cel-moresearches-bg',
+        area    => 'moresearches',
     },
     {
         key     => 'moresearches_text',
         type    => 'color',
         default => '#2b5c8a',
         token   => '--cel-moresearches-text',
+        area    => 'moresearches',
     },
 
     # Login box
@@ -200,12 +207,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#ffffff',
         token   => '--cel-login-bg',
+        area    => 'login',
     },
     {
         key     => 'login_text',
         type    => 'color',
         default => '#1f2328',
         token   => '--cel-login-text',
+        area    => 'login',
     },
 
     # Breadcrumbs
@@ -214,12 +223,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#f3f3f3',
         token   => '--cel-breadcrumb-bg',
+        area    => 'breadcrumb',
     },
     {
         key     => 'breadcrumb_text',
         type    => 'color',
         default => '#2b5c8a',
         token   => '--cel-breadcrumb-text',
+        area    => 'breadcrumb',
     },
 
     # Footer
@@ -228,12 +239,14 @@ our @SETTINGS = (
         type    => 'color',
         default => '#2b5c8a',
         token   => '--cel-footer-bg',
+        area    => 'footer',
     },
     {
         key     => 'footer_text',
         type    => 'color',
         default => '#ffffff',
         token   => '--cel-footer-text',
+        area    => 'footer',
     },
 
     # Page layout
@@ -316,6 +329,12 @@ our @SETTINGS = (
         map { +{ key => "hide_facet_$_", type => 'boolean', default => 0 } }
             qw( availability author collection holding itype location series place topic title )
     ),
+
+    # Whether each area follows the main colors (0) or has its own (1)
+    (
+        map { +{ key => "${_}_custom", type => 'boolean', default => 0 } }
+            qw( header search moresearches login breadcrumb footer )
+    ),
 );
 
 sub new {
@@ -341,6 +360,17 @@ sub settings {
 
     my $default = $self->_saved_settings;
     my $changes = $theme ? $theme->{settings} : {};
+
+    # Themes saved before areas could follow the main colors: an area keeps
+    # its own colors if they had been changed.
+    for my $saved ( $default, $changes ) {
+        for my $s ( grep { $_->{area} } @SETTINGS ) {
+            my $custom = "$s->{area}_custom";
+            next if exists $saved->{$custom} || !defined $saved->{ $s->{key} };
+            $values{$custom} = 1 if lc $saved->{ $s->{key} } ne $s->{default};
+        }
+    }
+
     for my $s (@SETTINGS) {
         my $key = $s->{key};
         $values{$key} = _clean_setting( $s, $default->{$key} ) if exists $default->{$key};
@@ -553,7 +583,7 @@ sub opac_head {
 
     # The layout settings load last so they win over the layout style.
     my $layout = '';
-    Template->new->process( \( eval { $self->mbf_read('css/settings.css.tt') } // '' ), $values, \$layout );
+    Template->new->process( \( eval { $self->mbf_read('css/Settings.css') } // '' ), $values, \$layout );
     $layout = _inline($layout);
 
     my $attr = _nonce_attr();
@@ -609,6 +639,7 @@ sub _css_tokens {
     my ($values) = @_;
     my @lines;
     for my $s ( grep { $_->{token} } @SETTINGS ) {
+        next if $s->{area} && !$values->{"$s->{area}_custom"};    # celebrian.css uses the main colors
         my $v = $values->{ $s->{key} };
         $v = $v eq 'theme' ? "var($s->{font}, var(--cel-stack-system))" : "var(--cel-stack-$v)" if $s->{font};
         $v .= $s->{unit} if $s->{unit};

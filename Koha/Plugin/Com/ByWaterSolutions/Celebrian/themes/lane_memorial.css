@@ -30,18 +30,12 @@ legend,
     text-transform: uppercase;
 }
 
-h1, h2, h3, h4, h5, h6,
-legend {
-    color: var(--cel-primary);
-}
-
 h1 {
     padding-top: 15px;
 }
 
 a.title,
 .title {
-    color: var(--cel-primary);
     text-transform: none;
 }
 

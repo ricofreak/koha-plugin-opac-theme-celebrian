@@ -8,7 +8,7 @@
 [% CASE 'theme_saved' %]
     <div class="alert alert-info">Theme saved.</div>
 [% CASE 'theme_deleted' %]
-    <div class="alert alert-info">Theme deleted. Its libraries now use the default theme.</div>
+    <div class="alert alert-info">Theme deleted. Its libraries now use the active theme.</div>
 [% CASE 'settings_saved' %]
     <div class="alert alert-info">Settings saved.</div>
 [% CASE 'name_required' %]
@@ -100,25 +100,14 @@
         <input type="hidden" name="op" value="cud-save" />
         <input type="hidden" name="theme_id" value="[% theme_id | html %]" />
 
-        <fieldset class="rows">
-            <ol>
-                [% UNLESS is_default %]
+        [% UNLESS is_default %]
+            <fieldset class="rows">
+                <ol>
                     <li>
                         <label for="theme_name" class="required">Theme name:</label>
                         <input type="text" id="theme_name" name="theme_name" size="40" maxlength="100" value="[% name | html %]" class="required" required="required" />
                         <span class="required">Required</span>
                     </li>
-                [% END %]
-                <li>
-                    <label for="layout_theme">Layout style:</label>
-                    <select id="layout_theme" name="layout_theme">
-                        [% FOREACH opt IN fields.layout_theme.options %]
-                            <option value="[% opt.0 | html %]" [% IF opt.0 == fields.layout_theme.value %]selected="selected"[% END %]>[% IF opt.1 %][% opt.1 | html %][% ELSE %]None[% END %]</option>
-                        [% END %]
-                    </select>
-                    <div class="hint">Layout and fonts only. Colors always come from the color settings.</div>
-                </li>
-                [% UNLESS is_default %]
                     <li>
                         <label for="libraries">Libraries:</label>
                         <select id="libraries" name="libraries" multiple="multiple" size="10">
@@ -128,47 +117,38 @@
                                 </option>
                             [% END %]
                         </select>
-                        <div class="hint">A library uses one theme. Selecting it here removes it from the theme it uses now. Libraries not selected in any theme use the default theme.</div>
+                        <div class="hint">A library uses one theme. Selecting it here removes it from the theme it uses now. Libraries not selected in any theme use the active theme.</div>
                     </li>
-                [% END %]
-            </ol>
-        </fieldset>
+                </ol>
+            </fieldset>
+        [% END %]
 
-        [%# Tabs follow Galadriel's names and order, so its users find things where they expect %]
         [% WRAPPER tabs id = "theme_tabs" %]
             [% WRAPPER tabs_nav %]
-                [% WRAPPER tab_item tabname = "global" bt_active = 1 %]<span>Global</span>[% END %]
-                [% WRAPPER tab_item tabname = "navbar" %]<span>Top navigation bar</span>[% END %]
-                [% WRAPPER tab_item tabname = "search" %]<span>Main search bar</span>[% END %]
-                [% WRAPPER tab_item tabname = "moresearch" %]<span>More searches</span>[% END %]
-                [% WRAPPER tab_item tabname = "login" %]<span>Login box</span>[% END %]
-                [% WRAPPER tab_item tabname = "breadcrumb" %]<span>Breadcrumbs</span>[% END %]
-                [% WRAPPER tab_item tabname = "results" %]<span>Search results</span>[% END %]
-                [% WRAPPER tab_item tabname = "online" %]<span>Online resources</span>[% END %]
-                [% WRAPPER tab_item tabname = "footer" %]<span>Footer</span>[% END %]
+                [% WRAPPER tab_item tabname = "appearance" bt_active = 1 %]<span>Appearance</span>[% END %]
+                [% WRAPPER tab_item tabname = "logo" %]<span>Logo and fonts</span>[% END %]
+                [% WRAPPER tab_item tabname = "page" %]<span>Page layout</span>[% END %]
+                [% WRAPPER tab_item tabname = "search" %]<span>Search</span>[% END %]
             [% END %]
             [% WRAPPER tab_panels %]
-                [% WRAPPER tab_panel tabname = "global" bt_active = 1 %]
+                [% WRAPPER tab_panel tabname = "appearance" bt_active = 1 %]
                     <fieldset class="rows">
-                        <legend>Logo</legend>
+                        <legend>1. Layout</legend>
+                        <p>Set the general look of the OPAC.</p>
                         <ol>
                             <li>
-                                <label for="logo_url">Logo URL:</label>
-                                <input type="text" id="logo_url" name="logo_url" value="[% fields.logo_url.value | html %]" size="50" />
-                                <div class="hint">Replaces the Koha logo in the header. Leave blank to keep it.</div>
-                            </li>
-                            <li>
-                                <label for="logo_height">Logo height:</label>
-                                <input type="number" id="logo_height" name="logo_height" value="[% fields.logo_height.value | html %]" min="[% fields.logo_height.min | html %]" max="[% fields.logo_height.max | html %]" step="1" /> px
-                            </li>
-                            <li>
-                                <label for="logo_width">Logo width:</label>
-                                <input type="number" id="logo_width" name="logo_width" value="[% fields.logo_width.value | html %]" min="[% fields.logo_width.min | html %]" max="[% fields.logo_width.max | html %]" step="1" /> px
+                                <label for="layout_theme">Layout style:</label>
+                                <select id="layout_theme" name="layout_theme">
+                                    [% FOREACH opt IN fields.layout_theme.options %]
+                                        <option value="[% opt.0 | html %]" [% IF opt.0 == fields.layout_theme.value %]selected="selected"[% END %]>[% IF opt.1 %][% opt.1 | html %][% ELSE %]None[% END %]</option>
+                                    [% END %]
+                                </select>
                             </li>
                         </ol>
                     </fieldset>
                     <fieldset class="rows">
-                        <legend>General color options</legend>
+                        <legend>2. Primary colors</legend>
+                        <p>Set the colors to be used through the OPAC</p>
                         <ol>
                             <li>
                                 <label for="color_primary">Primary color:</label>
@@ -197,8 +177,170 @@
                             </li>
                         </ol>
                     </fieldset>
+                                        <fieldset class="rows">
+                        <legend>3. Color overrides</legend>
+                        <p>Override colors in specific areas of the OPAC</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Area</th>
+                                    <th>Colors</th>
+                                    <th>Background</th>
+                                    <th>Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><label for="header_custom">Header</label></td>
+                                    <td>
+                                        <select id="header_custom" name="header_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.header_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="header_custom" [% UNLESS fields.header_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="header_bg" name="header_bg" value="[% fields.header_bg.value | html %]" aria-label="Header background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_bg.value | html %]" aria-label="Header background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="header_custom" [% UNLESS fields.header_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="header_text" name="header_text" value="[% fields.header_text.value | html %]" aria-label="Header text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Header text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label for="search_custom">Main search bar</label></td>
+                                    <td>
+                                        <select id="search_custom" name="search_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.search_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="search_custom" [% UNLESS fields.search_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="search_bg" name="search_bg" value="[% fields.search_bg.value | html %]" aria-label="Main search bar background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_bg.value | html %]" aria-label="Main search bar background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="search_custom" [% UNLESS fields.search_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="search_text" name="search_text" value="[% fields.search_text.value | html %]" aria-label="Main search bar text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_text.value | html %]" aria-label="Main search bar text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label for="moresearches_custom">More searches</label></td>
+                                    <td>
+                                        <select id="moresearches_custom" name="moresearches_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.moresearches_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="moresearches_custom" [% UNLESS fields.moresearches_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="moresearches_bg" name="moresearches_bg" value="[% fields.moresearches_bg.value | html %]" aria-label="More searches background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_bg.value | html %]" aria-label="More searches background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="moresearches_custom" [% UNLESS fields.moresearches_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="moresearches_text" name="moresearches_text" value="[% fields.moresearches_text.value | html %]" aria-label="More searches text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_text.value | html %]" aria-label="More searches text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label for="login_custom">Login box</label></td>
+                                    <td>
+                                        <select id="login_custom" name="login_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.login_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="login_custom" [% UNLESS fields.login_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="login_bg" name="login_bg" value="[% fields.login_bg.value | html %]" aria-label="Login box background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_bg.value | html %]" aria-label="Login box background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="login_custom" [% UNLESS fields.login_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="login_text" name="login_text" value="[% fields.login_text.value | html %]" aria-label="Login box text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_text.value | html %]" aria-label="Login box text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label for="breadcrumb_custom">Breadcrumbs</label></td>
+                                    <td>
+                                        <select id="breadcrumb_custom" name="breadcrumb_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.breadcrumb_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="breadcrumb_custom" [% UNLESS fields.breadcrumb_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="breadcrumb_bg" name="breadcrumb_bg" value="[% fields.breadcrumb_bg.value | html %]" aria-label="Breadcrumbs background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_bg.value | html %]" aria-label="Breadcrumbs background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="breadcrumb_custom" [% UNLESS fields.breadcrumb_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="breadcrumb_text" name="breadcrumb_text" value="[% fields.breadcrumb_text.value | html %]" aria-label="Breadcrumbs text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_text.value | html %]" aria-label="Breadcrumbs text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label for="footer_custom">Footer</label></td>
+                                    <td>
+                                        <select id="footer_custom" name="footer_custom" class="area-choice">
+                                            <option value="0">Use primary colors</option>
+                                            <option value="1" [% IF fields.footer_custom.value %]selected="selected"[% END %]>Override colors</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="footer_custom" [% UNLESS fields.footer_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="footer_bg" name="footer_bg" value="[% fields.footer_bg.value | html %]" aria-label="Footer background" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_bg.value | html %]" aria-label="Footer background color code" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="footer_custom" [% UNLESS fields.footer_custom.value %]hidden="hidden"[% END %]>
+                                            <input type="color" id="footer_text" name="footer_text" value="[% fields.footer_text.value | html %]" aria-label="Footer text" />
+                                            <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_text.value | html %]" aria-label="Footer text color code" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "logo" %]
                     <fieldset class="rows">
-                        <legend>Typography</legend>
+                        <legend>Logo</legend>
+                        <ol>
+                            <li>
+                                <label for="logo_url">Logo URL:</label>
+                                <input type="text" id="logo_url" name="logo_url" value="[% fields.logo_url.value | html %]" size="50" />
+                                <div class="hint">Replaces the Koha logo in the header. Leave blank to keep it.</div>
+                            </li>
+                            <li>
+                                <label for="logo_height">Logo height:</label>
+                                <input type="number" id="logo_height" name="logo_height" value="[% fields.logo_height.value | html %]" min="[% fields.logo_height.min | html %]" max="[% fields.logo_height.max | html %]" step="1" /> px
+                            </li>
+                            <li>
+                                <label for="logo_width">Logo width:</label>
+                                <input type="number" id="logo_width" name="logo_width" value="[% fields.logo_width.value | html %]" min="[% fields.logo_width.min | html %]" max="[% fields.logo_width.max | html %]" step="1" /> px
+                            </li>
+                        </ol>
+                    </fieldset>
+                    <fieldset class="rows">
+                        <legend>Fonts</legend>
                         <ol>
                             <li>
                                 <label for="font_body">Font:</label>
@@ -227,8 +369,10 @@
                             </li>
                         </ol>
                     </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "page" %]
                     <fieldset class="rows">
-                        <legend>General options</legend>
+                        <legend>Page layout</legend>
                         <ol>
                             <li>
                                 <label for="radius">Corner radius:</label>
@@ -238,99 +382,9 @@
                                 <label for="page_full_width">Remove the space on the left and right of the page:</label>
                                 <input type="checkbox" id="page_full_width" name="page_full_width" value="1" [% IF fields.page_full_width.value %]checked="checked"[% END %] />
                             </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "navbar" %]
-                    <fieldset class="rows">
-                        <legend>Top navigation bar</legend>
-                        <ol>
                             <li>
-                                <label for="header_bg">Header background:</label>
-                                <input type="color" id="header_bg" name="header_bg" value="[% fields.header_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="header_text">Header text:</label>
-                                <input type="color" id="header_text" name="header_text" value="[% fields.header_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Color code" />
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "search" %]
-                    <fieldset class="rows">
-                        <legend>Main search bar</legend>
-                        <ol>
-                            <li>
-                                <label for="search_bg">Background:</label>
-                                <input type="color" id="search_bg" name="search_bg" value="[% fields.search_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="search_text">Text:</label>
-                                <input type="color" id="search_text" name="search_text" value="[% fields.search_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_text.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="search_placeholder">Placeholder text:</label>
-                                <input type="text" id="search_placeholder" name="search_placeholder" value="[% fields.search_placeholder.value | html %]" size="50" maxlength="100" />
-                                <div class="hint">Shown in the search box before anyone types. Leave blank to keep Koha's.</div>
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "moresearch" %]
-                    <fieldset class="rows">
-                        <legend>More searches</legend>
-                        <ol>
-                            <li>
-                                <label for="moresearches_bg">Background:</label>
-                                <input type="color" id="moresearches_bg" name="moresearches_bg" value="[% fields.moresearches_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="moresearches_text">Text:</label>
-                                <input type="color" id="moresearches_text" name="moresearches_text" value="[% fields.moresearches_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_text.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="moresearches_size">Text size:</label>
+                                <label for="moresearches_size">More searches text size:</label>
                                 <input type="number" id="moresearches_size" name="moresearches_size" value="[% fields.moresearches_size.value | html %]" min="[% fields.moresearches_size.min | html %]" max="[% fields.moresearches_size.max | html %]" step="1" /> %
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "login" %]
-                    <fieldset class="rows">
-                        <legend>Login box</legend>
-                        <ol>
-                            <li>
-                                <label for="login_bg">Background:</label>
-                                <input type="color" id="login_bg" name="login_bg" value="[% fields.login_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="login_text">Text:</label>
-                                <input type="color" id="login_text" name="login_text" value="[% fields.login_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_text.value | html %]" aria-label="Color code" />
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "breadcrumb" %]
-                    <fieldset class="rows">
-                        <legend>Breadcrumbs</legend>
-                        <ol>
-                            <li>
-                                <label for="breadcrumb_bg">Background:</label>
-                                <input type="color" id="breadcrumb_bg" name="breadcrumb_bg" value="[% fields.breadcrumb_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="breadcrumb_text">Text:</label>
-                                <input type="color" id="breadcrumb_text" name="breadcrumb_text" value="[% fields.breadcrumb_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_text.value | html %]" aria-label="Color code" />
                             </li>
                             <li>
                                 <label for="hide_breadcrumbs">Hide breadcrumbs on the home page:</label>
@@ -339,7 +393,17 @@
                         </ol>
                     </fieldset>
                 [% END %]
-                [% WRAPPER tab_panel tabname = "results" %]
+                [% WRAPPER tab_panel tabname = "search" %]
+                    <fieldset class="rows">
+                        <legend>Search box</legend>
+                        <ol>
+                            <li>
+                                <label for="search_placeholder">Placeholder text:</label>
+                                <input type="text" id="search_placeholder" name="search_placeholder" value="[% fields.search_placeholder.value | html %]" size="50" maxlength="100" />
+                                <div class="hint">Shown in the search box before anyone types. Leave blank to keep Koha's.</div>
+                            </li>
+                        </ol>
+                    </fieldset>
                     <fieldset class="rows">
                         <legend>Cover images</legend>
                         <ol>
@@ -441,6 +505,10 @@
                                 <label for="action_buttons">Show Place hold, Save to lists and Add to cart as buttons:</label>
                                 <input type="checkbox" id="action_buttons" name="action_buttons" value="1" [% IF fields.action_buttons.value %]checked="checked"[% END %] />
                             </li>
+                            <li>
+                                <label for="online_buttons">Show online resource links as buttons:</label>
+                                <input type="checkbox" id="online_buttons" name="online_buttons" value="1" [% IF fields.online_buttons.value %]checked="checked"[% END %] />
+                            </li>
                         </ol>
                     </fieldset>
                     <fieldset class="rows">
@@ -489,34 +557,6 @@
                         </ol>
                     </fieldset>
                 [% END %]
-                [% WRAPPER tab_panel tabname = "online" %]
-                    <fieldset class="rows">
-                        <legend>Online resources</legend>
-                        <ol>
-                            <li>
-                                <label for="online_buttons">Show online resource links as buttons:</label>
-                                <input type="checkbox" id="online_buttons" name="online_buttons" value="1" [% IF fields.online_buttons.value %]checked="checked"[% END %] />
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
-                [% WRAPPER tab_panel tabname = "footer" %]
-                    <fieldset class="rows">
-                        <legend>Footer</legend>
-                        <ol>
-                            <li>
-                                <label for="footer_bg">Footer background:</label>
-                                <input type="color" id="footer_bg" name="footer_bg" value="[% fields.footer_bg.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_bg.value | html %]" aria-label="Color code" />
-                            </li>
-                            <li>
-                                <label for="footer_text">Footer text:</label>
-                                <input type="color" id="footer_text" name="footer_text" value="[% fields.footer_text.value | html %]" />
-                                <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_text.value | html %]" aria-label="Color code" />
-                            </li>
-                        </ol>
-                    </fieldset>
-                [% END %]
             [% END %]
         [% END %]
 
@@ -534,7 +574,7 @@
 
             // Keep each color picker and its code box the same.
             form.addEventListener("input", function (e) {
-                var row = e.target.closest("li");
+                var row = e.target.closest("li, td");
                 if (e.target.type === "color") {
                     row.querySelector(".color-code").value = e.target.value;
                 } else if (e.target.classList.contains("color-code") && /^#[0-9a-f]{6}$/i.test(e.target.value)) {
@@ -544,7 +584,16 @@
             // An unfinished color code goes back to the color in use.
             form.addEventListener("change", function (e) {
                 if (e.target.classList.contains("color-code")) {
-                    e.target.value = e.target.closest("li").querySelector("input[type='color']").value;
+                    e.target.value = e.target.closest("li, td").querySelector("input[type='color']").value;
+                }
+            });
+
+            // Show an area's color pickers only when it has its own colors.
+            form.addEventListener("change", function (e) {
+                if (e.target.classList.contains("area-choice")) {
+                    form.querySelectorAll("." + e.target.id).forEach(function (row) {
+                        row.hidden = e.target.value !== "1";
+                    });
                 }
             });
 
@@ -571,7 +620,7 @@
     <div class="alert alert-warning">
         <h1>Delete theme "[% saved_theme.name | html %]"?</h1>
         [% IF saved_theme.libraries.size %]
-            <p>These libraries will use the default theme: [% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %]</p>
+            <p>These libraries will use the active theme: [% FOREACH code IN saved_theme.libraries %][% Branches.GetName(code) | html %][% UNLESS loop.last %], [% END %][% END %]</p>
         [% END %]
         <form method="post" action="/cgi-bin/koha/plugins/run.pl">
             [% INCLUDE 'csrf-token.inc' %]

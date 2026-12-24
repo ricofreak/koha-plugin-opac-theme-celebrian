@@ -3,6 +3,20 @@
     --cel-stack-serif:    Georgia, "Times New Roman", serif;
     --cel-stack-humanist: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
     --cel-stack-mono:     ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* Areas set to "Main colors" */
+    --cel-header-bg:         var(--cel-primary);
+    --cel-header-text:       var(--cel-on-primary);
+    --cel-search-bg:         var(--cel-primary-soft);
+    --cel-search-text:       var(--cel-text);
+    --cel-moresearches-bg:   var(--cel-bg);
+    --cel-moresearches-text: var(--cel-link);
+    --cel-login-bg:          var(--cel-bg);
+    --cel-login-text:        var(--cel-text);
+    --cel-breadcrumb-bg:     color-mix(in srgb, var(--cel-text) 5%, var(--cel-bg));
+    --cel-breadcrumb-text:   var(--cel-link);
+    --cel-footer-bg:         var(--cel-primary);
+    --cel-footer-text:       var(--cel-on-primary);
 }
 
 :root {
