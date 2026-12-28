@@ -82,6 +82,7 @@ a:focus {
 
 #header-region > .navbar .navbar-brand,
 #header-region > .navbar .navbar-nav > .nav-item > .nav-link,
+#header-region > .navbar .fa-icon-header,
 #header-region > .navbar .fa-icon-black {
     color: var(--cel-header-text);
 }

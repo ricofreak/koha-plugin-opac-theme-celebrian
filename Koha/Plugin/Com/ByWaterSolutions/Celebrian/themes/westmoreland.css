@@ -1,0 +1,162 @@
+/*
+Name: Westmoreland
+Description: Rounded title bars and tabs, based on the Westmoreland College library catalog
+*/
+
+/* Used when Font / Heading font is left on "Layout style's font". */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap");
+
+:where(:root) {
+    --cel-theme-font-body: "Nunito", system-ui, sans-serif;
+    --cel-theme-font-heading: "Nunito", system-ui, sans-serif;
+}
+
+/* No colors of its own, only --cel-* variables, and no !important. */
+
+/* --------------------------------------------------------------------------
+   Header: a line above the library's own header HTML
+   -------------------------------------------------------------------------- */
+#opacheader {
+    border-top: 2px solid var(--cel-primary);
+    padding-top: 1em;
+}
+
+/* --------------------------------------------------------------------------
+   Search box: one outlined piece in the accent color
+   -------------------------------------------------------------------------- */
+#opac-main-search .order-sm-2,
+#opac-main-search .order-sm-3,
+#opac-main-search .col-sm-auto {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#masthead_search,
+#translControl1,
+#searchsubmit {
+    border: 1px solid var(--cel-accent);
+    border-radius: 0;
+    box-shadow: 0 2px 1px -1px gray;
+}
+
+#searchsubmit {
+    background: var(--cel-accent);
+    color: var(--cel-on-accent);
+}
+
+#searchsubmit:hover,
+#searchsubmit:focus {
+    background: var(--cel-accent-strong);
+}
+
+#opac-main-search .form-select:focus,
+#opac-main-search .form-control:focus {
+    box-shadow: var(--cel-focus-ring);
+}
+
+@media (min-width: 576px) {
+    #masthead_search {
+        border-radius: var(--cel-radius) 0 0 var(--cel-radius);
+        border-right: none;
+    }
+
+    #searchsubmit {
+        border-radius: 0 var(--cel-radius) var(--cel-radius) 0;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   More searches: each link is a tab
+   -------------------------------------------------------------------------- */
+#moresearches {
+    background: none;
+}
+
+#moresearches li::after {
+    content: "";
+}
+
+#moresearches a {
+    background: var(--cel-moresearches-bg);
+    border-radius: var(--cel-radius) var(--cel-radius) 0 0;
+    display: inline-block;
+    padding: 5px 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Title bars
+   -------------------------------------------------------------------------- */
+h1:not(.modal-title),
+#login legend,
+#search-facets .menu-collapse-toggle,
+#user_summary h2 {
+    background: var(--cel-primary);
+    border-radius: var(--cel-radius) var(--cel-radius) 0 0;
+    color: var(--cel-on-primary);
+    font-family: var(--cel-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 7px;
+    padding: 8px 16px;
+    width: 100%;
+}
+
+h1:not(.modal-title) a,
+h1:not(.modal-title) .title_medium {
+    color: inherit;
+}
+
+#search-facets,
+#user_summary {
+    border: none;
+}
+
+#search-facets h2 {
+    margin-bottom: 0;
+}
+
+/* Koha gives this one its own color. */
+#results h1#numresults {
+    color: var(--cel-on-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Search results. The buttons use the More searches colors, like the tabs.
+   -------------------------------------------------------------------------- */
+#results .results_summary.availability,
+#results .results_summary.availability .label,
+#results .results_summary.location,
+#results .results_summary.location .label {
+    font-size: 1rem;
+}
+
+.actions-menu .actions a.btn {
+    background: var(--cel-moresearches-bg);
+    border: 1px solid var(--cel-moresearches-bg);
+    border-radius: var(--cel-radius);
+    color: var(--cel-moresearches-text);
+    margin: 0 .25rem .25rem 0;
+    padding: .25rem .5rem;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: color-mix(in srgb, var(--cel-moresearches-bg) 85%, black);
+    color: var(--cel-moresearches-text);
+}
+
+.actions-menu .actions a.btn i.fa {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs a library adds to its home page
+   -------------------------------------------------------------------------- */
+#OpacMainUserBlock .nav-tabs .nav-link.active {
+    background: var(--cel-primary);
+    border-color: var(--cel-primary);
+    border-radius: var(--cel-radius) var(--cel-radius) 0 0;
+    color: var(--cel-on-primary);
+}

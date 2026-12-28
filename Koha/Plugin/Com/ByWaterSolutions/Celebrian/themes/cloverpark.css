@@ -1,0 +1,187 @@
+/*
+Name: Clover Park
+Description: Solid header band and dark buttons, based on the Clover Park Technical College library catalog
+*/
+
+/* Used when Font / Heading font is left on "Layout style's font". */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap");
+
+:where(:root) {
+    --cel-theme-font-body: "Roboto", system-ui, sans-serif;
+    --cel-theme-font-heading: "Roboto", system-ui, sans-serif;
+}
+
+/* No colors of its own, only --cel-* variables, and no !important. */
+
+/* --------------------------------------------------------------------------
+   Page: edge to edge, no box around the content
+   -------------------------------------------------------------------------- */
+#wrapper {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.main {
+    border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Header: the library's own header HTML, with More searches right under it
+   -------------------------------------------------------------------------- */
+#opacheader {
+    padding: 1em;
+}
+
+#wrapper > .container-fluid:has(#moresearches) {
+    display: flex;
+    flex-direction: column;
+}
+
+#wrapper > .container-fluid > .row:has(> #moresearches) {
+    order: -1;
+}
+
+#moresearches {
+    margin: 0;
+    padding: .5rem 1rem;
+}
+
+#moresearches li::after {
+    content: "";
+}
+
+/* Links a library adds to More searches */
+#moresearches ul {
+    margin: 0;
+    padding: 0;
+}
+
+#moresearches a {
+    font-weight: 700;
+    margin: 0 .5em;
+}
+
+/* <div id="header_content"> puts a logo and an h1 side by side. */
+#header_content {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 50px;
+}
+
+#header_content h1 {
+    border-bottom: 1px solid;
+    color: inherit;
+    font-size: 2rem;
+    margin: .5em 0;
+}
+
+/* --------------------------------------------------------------------------
+   Breadcrumbs, filter title and buttons all use the Breadcrumbs colors
+   -------------------------------------------------------------------------- */
+.breadcrumb {
+    margin: 0 0 1rem;
+}
+
+.breadcrumb a {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.btn-primary,
+.btn-primary:link,
+.btn-primary:visited {
+    background: var(--cel-breadcrumb-bg);
+    border-color: var(--cel-breadcrumb-text);
+    color: var(--cel-breadcrumb-text);
+}
+
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary:not(:disabled, .disabled).active,
+.btn-primary:not(:disabled, .disabled):active,
+.btn-primary:not(:disabled, .disabled):focus {
+    background: var(--cel-breadcrumb-text);
+    border-color: var(--cel-breadcrumb-text);
+    color: var(--cel-breadcrumb-bg);
+}
+
+.actions-menu .actions a.btn {
+    background: var(--cel-breadcrumb-bg);
+    border: 2px solid var(--cel-breadcrumb-bg);
+    border-radius: var(--cel-radius);
+    color: var(--cel-breadcrumb-text);
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 .25rem .25rem 0;
+    padding: .15rem .5rem;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    border-color: var(--cel-breadcrumb-text);
+}
+
+.actions-menu .actions a.btn i.fa {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Search filters: a panel a little lighter than the page
+   -------------------------------------------------------------------------- */
+#search-facets {
+    background: hsl(from var(--cel-bg) h s calc(l + 11));
+}
+
+#search-facets .menu-collapse-toggle {
+    background: var(--cel-breadcrumb-bg);
+    color: var(--cel-breadcrumb-text);
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Home page headings, and <div class="info"> blocks with an h3 title
+   -------------------------------------------------------------------------- */
+#opac-main .main h2,
+.info h3 {
+    border-bottom: 4px solid var(--cel-primary);
+    color: var(--cel-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Footer: <ul class="footerList"> is one centered line
+   -------------------------------------------------------------------------- */
+#opaccredits,
+#opaccredits a {
+    background: var(--cel-footer-bg);
+    color: var(--cel-footer-text);
+}
+
+.footerList {
+    font-size: 1.125rem;
+    list-style: none;
+    margin: 0;
+    padding: 1em;
+    text-align: center;
+}
+
+.footerList li {
+    display: inline;
+    padding: 5px;
+}
+
+.footerList li:not(:last-child)::after {
+    content: " | ";
+}
+
+.footerList a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.footerList a:hover,
+.footerList a:focus {
+    text-decoration: underline;
+}
