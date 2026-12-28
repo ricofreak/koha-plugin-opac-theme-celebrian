@@ -165,7 +165,6 @@
                                 <label for="color_text">Text color:</label>
                                 <input type="color" id="color_text" name="color_text" value="[% fields.color_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_text.value | html %]" aria-label="Color code" />
-                                <div class="hint contrast" data-text="color_text" data-background="color_background"></div>
                                 <div class="hint contrast" data-text="color_text" data-background="color_background">Text on the page background:</div>
                             </li>
                             <li>
