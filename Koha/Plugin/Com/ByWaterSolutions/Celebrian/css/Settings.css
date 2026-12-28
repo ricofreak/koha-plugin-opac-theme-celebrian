@@ -260,3 +260,18 @@
     display: none;
 }
 [% END %]
+/* Logo */
+[% IF logo_url %]
+#logo {
+    background: transparent url("[% logo_url %]") no-repeat left center / contain;
+}
+
+#logo,
+#logo a {
+    width: var(--cel-logo-width);
+}
+
+#logo a {
+    padding-top: var(--cel-logo-height);
+}
+[% END %]
