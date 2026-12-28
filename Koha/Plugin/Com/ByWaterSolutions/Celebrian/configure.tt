@@ -165,6 +165,8 @@
                                 <label for="color_text">Text color:</label>
                                 <input type="color" id="color_text" name="color_text" value="[% fields.color_text.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_text.value | html %]" aria-label="Color code" />
+                                <div class="hint contrast" data-text="color_text" data-background="color_background"></div>
+                                <div class="hint contrast" data-text="color_text" data-background="color_background">Text on the page background:</div>
                             </li>
                             <li>
                                 <label for="color_background">Page background:</label>
@@ -175,6 +177,7 @@
                                 <label for="color_link">Link color:</label>
                                 <input type="color" id="color_link" name="color_link" value="[% fields.color_link.value | html %]" />
                                 <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.color_link.value | html %]" aria-label="Color code" />
+                                <div class="hint contrast" data-text="color_link" data-background="color_background">Links on the page background:</div>
                             </li>
                         </ol>
                     </fieldset>
@@ -188,6 +191,7 @@
                                     <th>Colors</th>
                                     <th>Background</th>
                                     <th>Text</th>
+                                    <th>Contrast</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -211,6 +215,9 @@
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.header_text.value | html %]" aria-label="Header text color code" />
                                         </div>
                                     </td>
+                                    <td>
+                                        <div class="header_custom contrast" data-text="header_text" data-background="header_bg" [% UNLESS fields.header_custom.value %]hidden="hidden"[% END %]></div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><label for="search_custom">Main search bar</label></td>
@@ -231,6 +238,9 @@
                                             <input type="color" id="search_text" name="search_text" value="[% fields.search_text.value | html %]" aria-label="Main search bar text" />
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.search_text.value | html %]" aria-label="Main search bar text color code" />
                                         </div>
+                                    </td>
+                                    <td>
+                                        <div class="search_custom contrast" data-text="search_text" data-background="search_bg" [% UNLESS fields.search_custom.value %]hidden="hidden"[% END %]></div>
                                     </td>
                                 </tr>
                                 <tr>
@@ -253,6 +263,9 @@
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.moresearches_text.value | html %]" aria-label="More searches text color code" />
                                         </div>
                                     </td>
+                                    <td>
+                                        <div class="moresearches_custom contrast" data-text="moresearches_text" data-background="moresearches_bg" [% UNLESS fields.moresearches_custom.value %]hidden="hidden"[% END %]></div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><label for="login_custom">Login box</label></td>
@@ -273,6 +286,9 @@
                                             <input type="color" id="login_text" name="login_text" value="[% fields.login_text.value | html %]" aria-label="Login box text" />
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.login_text.value | html %]" aria-label="Login box text color code" />
                                         </div>
+                                    </td>
+                                    <td>
+                                        <div class="login_custom contrast" data-text="login_text" data-background="login_bg" [% UNLESS fields.login_custom.value %]hidden="hidden"[% END %]></div>
                                     </td>
                                 </tr>
                                 <tr>
@@ -295,6 +311,9 @@
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.breadcrumb_text.value | html %]" aria-label="Breadcrumbs text color code" />
                                         </div>
                                     </td>
+                                    <td>
+                                        <div class="breadcrumb_custom contrast" data-text="breadcrumb_text" data-background="breadcrumb_bg" [% UNLESS fields.breadcrumb_custom.value %]hidden="hidden"[% END %]></div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td><label for="footer_custom">Footer</label></td>
@@ -315,6 +334,9 @@
                                             <input type="color" id="footer_text" name="footer_text" value="[% fields.footer_text.value | html %]" aria-label="Footer text" />
                                             <input type="text" class="color-code" size="8" maxlength="7" value="[% fields.footer_text.value | html %]" aria-label="Footer text color code" />
                                         </div>
+                                    </td>
+                                    <td>
+                                        <div class="footer_custom contrast" data-text="footer_text" data-background="footer_bg" [% UNLESS fields.footer_custom.value %]hidden="hidden"[% END %]></div>
                                     </td>
                                 </tr>
                             </tbody>
@@ -659,6 +681,23 @@
         </fieldset>
     </form>
 
+    <!-- Copied into each .contrast box by the script below -->
+    <template id="contrast_result">
+        <strong class="contrast-ratio"></strong>
+        <span class="badge" data-level="AA"></span>
+        <span class="badge" data-level="AAA"></span>
+    </template>
+    <script nonce="[% Koha.CSPNonce | $raw %]">
+        // colord 2.14.1, checks color contrast: https://github.com/omgovich/colord
+        var colord = {};
+        (function (exports) {
+            [% INSERT "$PLUGIN_DIR/js/colord/colord.js" %]
+        })(colord);
+        (function (module) {
+            [% INSERT "$PLUGIN_DIR/js/colord/a11y.js" %]
+            colord.extend([module.exports]);
+        })({});
+    </script>
     <script nonce="[% Koha.CSPNonce | $raw %]">
         // Koha loads Bootstrap after this script, so wait for the page.
         document.addEventListener("DOMContentLoaded", function () {
@@ -679,6 +718,27 @@
                     e.target.value = e.target.closest("li, td").querySelector("input[type='color']").value;
                 }
             });
+
+            // Show how easy the text is to read on its background.
+            var result = document.getElementById("contrast_result");
+            form.querySelectorAll(".contrast").forEach(function (box) {
+                box.append(result.content.cloneNode(true));
+            });
+            function checkContrast() {
+                form.querySelectorAll(".contrast").forEach(function (box) {
+                    var text = colord.colord(document.getElementById(box.dataset.text).value);
+                    var background = document.getElementById(box.dataset.background).value;
+                    box.querySelector(".contrast-ratio").textContent = text.contrast(background) + ":1";
+                    box.querySelectorAll(".badge").forEach(function (badge) {
+                        var pass = text.isReadable(background, { level: badge.dataset.level });
+                        badge.textContent = badge.dataset.level + (pass ? " pass" : " fail");
+                        badge.classList.toggle("text-bg-success", pass);
+                        badge.classList.toggle("text-bg-danger", !pass);
+                    });
+                });
+            }
+            form.addEventListener("input", checkContrast);
+            checkContrast();
 
             // Show an area's color pickers only when it has its own colors.
             form.addEventListener("change", function (e) {
