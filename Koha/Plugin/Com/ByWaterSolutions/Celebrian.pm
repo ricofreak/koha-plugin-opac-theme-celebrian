@@ -347,6 +347,32 @@ our @SETTINGS = (
         type    => 'boolean',
         default => 0,
     },
+    # Parts of the detail page: show it, hide its label, or hide it
+    (
+        map {
+            +{
+                key     => "detail_$_",
+                type    => 'select',
+                default => 'show',
+                options => [ ['show'], ['nolabel'], ['hide'] ],
+            }
+        } qw( online_resources edition type publisher other_title diss_note ratings )
+    ),
+    {
+        key     => 'detail_hide_responsibility',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'detail_action_buttons',
+        type    => 'boolean',
+        default => 0,
+    },
+    {
+        key     => 'detail_online_buttons',
+        type    => 'boolean',
+        default => 0,
+    },
     # Search filters to hide
     (
         map {

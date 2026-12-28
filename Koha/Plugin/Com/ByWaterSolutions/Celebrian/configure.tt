@@ -129,6 +129,7 @@
                 [% WRAPPER tab_item tabname = "logo" %]<span>Logo and fonts</span>[% END %]
                 [% WRAPPER tab_item tabname = "page" %]<span>Page layout</span>[% END %]
                 [% WRAPPER tab_item tabname = "search" %]<span>Search</span>[% END %]
+                [% WRAPPER tab_item tabname = "detail" %]<span>Detail page</span>[% END %]
             [% END %]
             [% WRAPPER tab_panels %]
                 [% WRAPPER tab_panel tabname = "appearance" bt_active = 1 %]
@@ -449,7 +450,7 @@
                         </ol>
                     </fieldset>
                     <fieldset class="rows">
-                        <legend>Each result</legend>
+                        <legend>Search results</legend>
                         <ol>
                             <li>
                                 <label for="result_availability">Availability:</label>
@@ -570,6 +571,80 @@
                             <li>
                                 <label for="hide_facet_title">Hide Titles:</label>
                                 <input type="checkbox" id="hide_facet_title" name="hide_facet_title" value="1" [% IF fields.hide_facet_title.value %]checked="checked"[% END %] />
+                            </li>
+                        </ol>
+                    </fieldset>
+                [% END %]
+                [% WRAPPER tab_panel tabname = "detail" %]
+                    <fieldset class="rows">
+                        <legend>Detail page</legend>
+                        <ol>
+                            <li>
+                                <label for="detail_online_resources">Online resources:</label>
+                                <select id="detail_online_resources" name="detail_online_resources">
+                                    <option value="show" [% IF fields.detail_online_resources.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_online_resources.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_online_resources.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_edition">Edition:</label>
+                                <select id="detail_edition" name="detail_edition">
+                                    <option value="show" [% IF fields.detail_edition.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_edition.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_edition.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_type">Material type:</label>
+                                <select id="detail_type" name="detail_type">
+                                    <option value="show" [% IF fields.detail_type.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_type.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_type.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_publisher">Publisher:</label>
+                                <select id="detail_publisher" name="detail_publisher">
+                                    <option value="show" [% IF fields.detail_publisher.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_publisher.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_publisher.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_other_title">Other title:</label>
+                                <select id="detail_other_title" name="detail_other_title">
+                                    <option value="show" [% IF fields.detail_other_title.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_other_title.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_other_title.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_diss_note">Dissertation note:</label>
+                                <select id="detail_diss_note" name="detail_diss_note">
+                                    <option value="show" [% IF fields.detail_diss_note.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="nolabel" [% IF fields.detail_diss_note.value == 'nolabel' %]selected="selected"[% END %]>Hide the label</option>
+                                    <option value="hide" [% IF fields.detail_diss_note.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_ratings">Star ratings:</label>
+                                <select id="detail_ratings" name="detail_ratings">
+                                    <option value="show" [% IF fields.detail_ratings.value == 'show' %]selected="selected"[% END %]>Show</option>
+                                    <option value="hide" [% IF fields.detail_ratings.value == 'hide' %]selected="selected"[% END %]>Hide</option>
+                                </select>
+                            </li>
+                            <li>
+                                <label for="detail_hide_responsibility">Hide the statement of responsibility:</label>
+                                <input type="checkbox" id="detail_hide_responsibility" name="detail_hide_responsibility" value="1" [% IF fields.detail_hide_responsibility.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="detail_action_buttons">Show Place hold, Print, Save to lists and the other links on the right as buttons:</label>
+                                <input type="checkbox" id="detail_action_buttons" name="detail_action_buttons" value="1" [% IF fields.detail_action_buttons.value %]checked="checked"[% END %] />
+                            </li>
+                            <li>
+                                <label for="detail_online_buttons">Show online resource links as buttons:</label>
+                                <input type="checkbox" id="detail_online_buttons" name="detail_online_buttons" value="1" [% IF fields.detail_online_buttons.value %]checked="checked"[% END %] />
                             </li>
                         </ol>
                     </fieldset>

@@ -275,3 +275,403 @@
     padding-top: var(--cel-logo-height);
 }
 [% END %]
+
+/* Page layout */
+[% IF page_full_width %]
+#wrapper {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.main {
+    margin-left: 0;
+    margin-right: 0;
+}
+[% END %]
+
+[% IF hide_breadcrumbs %]
+#opac-main .breadcrumbs {
+    display: none;
+}
+[% END %]
+
+[% IF moresearches_size != 100 %]
+#moresearches {
+    font-size: [% moresearches_size %]%;
+}
+[% END %]
+
+/* Covers in search results */
+[% IF cover_width %]
+#results .covercol .cover-image img {
+    width: [% cover_width %]px;
+    max-width: none;
+}
+[% END %]
+
+[% IF cover_height %]
+#results .covercol .cover-image img {
+    height: [% cover_height %]px;
+    max-height: none;
+}
+[% END %]
+
+[% IF cover_width && cover_height %]
+#results .covercol .cover-image img {
+    object-fit: contain;
+}
+[% END %]
+
+[% IF cover_padding %]
+#results .covercol .cover-image img {
+    box-sizing: content-box;
+    padding: [% cover_padding %]px;
+}
+[% END %]
+
+[% IF cover_border %]
+#results .covercol .cover-image img {
+    border: 1px solid var(--cel-border);
+}
+[% END %]
+
+[% IF cover_shadow %]
+#results .covercol .cover-image img {
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, .35);
+}
+[% END %]
+
+/* Buttons */
+[% IF action_buttons %]
+.actions-menu .actions a.btn {
+    background: var(--cel-primary);
+    border: 1px solid var(--cel-primary-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-primary);
+    margin: 0 .25rem .25rem 0;
+    padding: .25rem .75rem;
+    text-decoration: none;
+}
+
+.actions-menu .actions a.btn:hover,
+.actions-menu .actions a.btn:focus {
+    background: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+}
+
+.actions-menu .actions a.btn i.fa,
+.actions-menu .actions a.btn i.fa-solid {
+    color: inherit;
+}
+[% END %]
+
+[% IF online_buttons %]
+body:not(#opac-detail) .online_resources a {
+    background: var(--cel-accent);
+    border: 1px solid var(--cel-accent-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-accent);
+    display: inline-block;
+    padding: .25rem .75rem;
+    text-decoration: none;
+}
+
+body:not(#opac-detail) .online_resources a:hover,
+body:not(#opac-detail) .online_resources a:focus {
+    background: var(--cel-accent-strong);
+    color: var(--cel-on-accent);
+}
+
+body:not(#opac-detail) .online_resources a::before {
+    content: "\f0ed";
+    font: var(--fa-font-solid);
+    margin-right: .4em;
+}
+[% END %]
+
+/* Parts of each search result */
+[% IF result_availability == 'hide' %]
+#results .results_summary.availability {
+    display: none;
+}
+[% ELSIF result_availability == 'nolabel' %]
+#results .results_summary.availability .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_online_resources == 'hide' %]
+#results .results_summary.online_resources {
+    display: none;
+}
+[% ELSIF result_online_resources == 'nolabel' %]
+#results .results_summary.online_resources .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_edition == 'hide' %]
+#results .results_summary.edition {
+    display: none;
+}
+[% ELSIF result_edition == 'nolabel' %]
+#results .results_summary.edition .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_type == 'hide' %]
+#results .results_summary.type {
+    display: none;
+}
+[% ELSIF result_type == 'nolabel' %]
+#results .results_summary.type .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_publisher == 'hide' %]
+#results .results_summary.publisher,
+#results .results_summary.rda264 {
+    display: none;
+}
+[% ELSIF result_publisher == 'nolabel' %]
+#results .results_summary.publisher .label,
+#results .results_summary.rda264 .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_other_title == 'hide' %]
+#results .results_summary.other_title {
+    display: none;
+}
+[% ELSIF result_other_title == 'nolabel' %]
+#results .results_summary.other_title .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_diss_note == 'hide' %]
+#results .results_summary.diss_note {
+    display: none;
+}
+[% ELSIF result_diss_note == 'nolabel' %]
+#results .results_summary.diss_note .label {
+    display: none;
+}
+[% END %]
+
+[% IF result_ratings == 'hide' %]
+#results .results_summary.ratings,
+#results [id^="rating_total_"] {
+    display: none;
+}
+[% END %]
+
+[% IF hide_responsibility %]
+#results .title_resp_stmt {
+    display: none;
+}
+[% END %]
+
+/* Parts of the detail page */
+[% IF detail_online_resources == 'hide' %]
+#opac-detail .results_summary.online_resources {
+    display: none;
+}
+[% ELSIF detail_online_resources == 'nolabel' %]
+#opac-detail .results_summary.online_resources .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_edition == 'hide' %]
+#opac-detail .results_summary.edition {
+    display: none;
+}
+[% ELSIF detail_edition == 'nolabel' %]
+#opac-detail .results_summary.edition .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_type == 'hide' %]
+#opac-detail .results_summary.type {
+    display: none;
+}
+[% ELSIF detail_type == 'nolabel' %]
+#opac-detail .results_summary.type .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_publisher == 'hide' %]
+#opac-detail .results_summary.publisher,
+#opac-detail .results_summary.rda264 {
+    display: none;
+}
+[% ELSIF detail_publisher == 'nolabel' %]
+#opac-detail .results_summary.publisher .label,
+#opac-detail .results_summary.rda264 .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_other_title == 'hide' %]
+#opac-detail .results_summary.other_title {
+    display: none;
+}
+[% ELSIF detail_other_title == 'nolabel' %]
+#opac-detail .results_summary.other_title .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_diss_note == 'hide' %]
+#opac-detail .results_summary.diss_note {
+    display: none;
+}
+[% ELSIF detail_diss_note == 'nolabel' %]
+#opac-detail .results_summary.diss_note .label {
+    display: none;
+}
+[% END %]
+
+[% IF detail_ratings == 'hide' %]
+#opac-detail .results_summary.ratings {
+    display: none;
+}
+[% END %]
+
+[% IF detail_hide_responsibility %]
+#opac-detail .title_resp_stmt {
+    display: none;
+}
+[% END %]
+
+[% IF detail_action_buttons %]
+#ulactioncontainer #action a.btn-lg {
+    background: var(--cel-primary);
+    border: 1px solid var(--cel-primary-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-primary);
+    margin: 0 0 .25rem;
+    padding: .5rem 1rem;
+    text-decoration: none;
+    width: 100%;
+}
+
+#ulactioncontainer #action a.btn-lg:hover,
+#ulactioncontainer #action a.btn-lg:focus {
+    background: var(--cel-primary-strong);
+    color: var(--cel-on-primary);
+}
+
+#ulactioncontainer #action a.btn-lg i {
+    color: inherit;
+}
+[% END %]
+
+[% IF detail_online_buttons %]
+#opac-detail .online_resources a {
+    background: var(--cel-accent);
+    border: 1px solid var(--cel-accent-strong);
+    border-radius: var(--cel-radius);
+    color: var(--cel-on-accent);
+    display: inline-block;
+    padding: .25rem .75rem;
+    text-decoration: none;
+}
+
+#opac-detail .online_resources a:hover,
+#opac-detail .online_resources a:focus {
+    background: var(--cel-accent-strong);
+    color: var(--cel-on-accent);
+}
+
+#opac-detail .online_resources a::before {
+    content: "\f0ed";
+    font: var(--fa-font-solid);
+    margin-right: .4em;
+}
+[% END %]
+
+/* Search filters. Zebra and Elasticsearch use different ids for some. */
+[% IF hide_facet_availability %]
+#search-facets #availability_facet {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_author %]
+#search-facets #au_id,
+#search-facets #author_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_collection %]
+#search-facets #ccode_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_holding %]
+#search-facets #holdingbranch_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_itype %]
+#search-facets #itype_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_location %]
+#search-facets #location_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_series %]
+#search-facets #se_id,
+#search-facets #title-series_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_place %]
+#search-facets #su-geo_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_topic %]
+#search-facets #su-to_id,
+#search-facets #subject_id {
+    display: none;
+}
+[% END %]
+
+[% IF hide_facet_title %]
+#search-facets #su-ut_id {
+    display: none;
+}
+[% END %]
+/* Logo */
+[% IF logo_url %]
+#logo {
+    background: transparent url("[% logo_url %]") no-repeat left center / contain;
+}
+
+#logo,
+#logo a {
+    width: var(--cel-logo-width);
+}
+
+#logo a {
+    padding-top: var(--cel-logo-height);
+}
+[% END %]
