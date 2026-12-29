@@ -55,13 +55,13 @@ The second line is needed when Koha runs under Plack.
 
 A layout changes the shape of the OPAC, such as tabs, bands and buttons. It doesn't set any colors, so set those in the theme.
 
-| Layout | Based on |
+| Layout | What it looks like |
 |---|---|
-| ByWater Model | ByWater's model site |
-| City College | Grove City College |
-| Clover Park | Clover Park Technical College |
-| Lane Memorial | Lane Memorial Library |
-| Westmoreland | Westmoreland College |
+| ByWater Model | Capital letters, outlined buttons and a color gradient behind the page |
+| City College | Full-width bands and square corners |
+| Community College | Rounded title bars and tabs |
+| Memorial Library | Capital letters, solid buttons and a circle in the corner of the page |
+| Park City | Solid header band and large dark buttons |
 
 Some layouts load their fonts from Google Fonts. If you use Koha's Content-Security-Policy, allow `fonts.googleapis.com` in `style-src` and `fonts.gstatic.com` in `font-src`.
 

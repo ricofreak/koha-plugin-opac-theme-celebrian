@@ -17,12 +17,12 @@ use C4::Scrubber;
 our $VERSION = "0.0.2";
 
 our $metadata = {
-    name            => 'Celebrían',
+    name            => 'Celebrían OPAC theme builder',
     author          => 'ByWater Solutions',
-    description     => 'Koha OPAC theme and components',
+    description     => 'Koha OPAC theme builder',
     date_authored   => '2026-10-03',
-    date_updated    => '2026-12-23',
-    minimum_version => '25.05',
+    date_updated    => '2026-12-29',
+    minimum_version => '26.05',
     maximum_version => undef,
     version         => $VERSION,
 };
@@ -101,19 +101,19 @@ our @SETTINGS = (
     {
         key     => 'color_primary',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#548300',
         token   => '--cel-primary',
     },
     {
         key     => 'color_accent',
         type    => 'color',
-        default => '#c8702a',
+        default => '#0074ad',
         token   => '--cel-accent',
     },
     {
         key     => 'color_text',
         type    => 'color',
-        default => '#1f2328',
+        default => '#070707',
         token   => '--cel-text',
     },
     {
@@ -125,7 +125,7 @@ our @SETTINGS = (
     {
         key     => 'color_link',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#0074ad',
         token   => '--cel-link',
     },
 
@@ -171,14 +171,14 @@ our @SETTINGS = (
     {
         key     => 'header_bg',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#ffffff',
         token   => '--cel-header-bg',
         area    => 'header',
     },
     {
         key     => 'header_text',
         type    => 'color',
-        default => '#ffffff',
+        default => '#0074ad',
         token   => '--cel-header-text',
         area    => 'header',
     },
@@ -187,14 +187,14 @@ our @SETTINGS = (
     {
         key     => 'search_bg',
         type    => 'color',
-        default => '#eaeff3',
+        default => '#f0f3f3',
         token   => '--cel-search-bg',
         area    => 'search',
     },
     {
         key     => 'search_text',
         type    => 'color',
-        default => '#1f2328',
+        default => '#070707',
         token   => '--cel-search-text',
         area    => 'search',
     },
@@ -215,7 +215,7 @@ our @SETTINGS = (
     {
         key     => 'moresearches_text',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#0074ad',
         token   => '--cel-moresearches-text',
         area    => 'moresearches',
     },
@@ -231,7 +231,7 @@ our @SETTINGS = (
     {
         key     => 'login_text',
         type    => 'color',
-        default => '#1f2328',
+        default => '#070707',
         token   => '--cel-login-text',
         area    => 'login',
     },
@@ -247,7 +247,7 @@ our @SETTINGS = (
     {
         key     => 'breadcrumb_text',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#006394',
         token   => '--cel-breadcrumb-text',
         area    => 'breadcrumb',
     },
@@ -256,14 +256,14 @@ our @SETTINGS = (
     {
         key     => 'footer_bg',
         type    => 'color',
-        default => '#2b5c8a',
+        default => '#f3f3f3',
         token   => '--cel-footer-bg',
         area    => 'footer',
     },
     {
         key     => 'footer_text',
         type    => 'color',
-        default => '#ffffff',
+        default => '#0074ad',
         token   => '--cel-footer-text',
         area    => 'footer',
     },
@@ -384,6 +384,16 @@ our @SETTINGS = (
         } qw( availability author collection holding itype location series place topic title )
     ),
     # Whether each area follows primary colors (0) or has its own (1)
+    # header, search and footer start with their own, to match Koha
+    (
+        map {
+            +{
+                key     => "${_}_custom",
+                type    => 'boolean',
+                default => 1,
+            }
+        } qw( header search footer )
+    ),
     (
         map {
             +{
@@ -391,7 +401,7 @@ our @SETTINGS = (
                 type    => 'boolean',
                 default => 0,
             }
-        } qw( header search moresearches login breadcrumb footer )
+        } qw( moresearches login breadcrumb )
     ),
 );
 
@@ -479,7 +489,6 @@ sub configure {
     return $self->_back( { message => 'not_found' } )
         if $id ne '' && $id ne 'default' && !$themes->{$id};
 
-    # deal with Koha CSRF 
     if ( $op eq 'cud-save_settings' ) {
         my $settings = $self->_saved_settings;
         $settings->{ $_->{key} } = _clean_setting( $_, scalar $cgi->param( $_->{key} ) ) for grep { $_->{global} } @SETTINGS;

@@ -1,6 +1,6 @@
 /*
 Name: City College
-Description: Made for an academic library, based on Grove City OPAC
+Description: Full-width bands and square corners
 */
 
 /* No colors of its own, only --cel-* variables, and no !important. */
@@ -43,6 +43,11 @@ select {
 #opaccredits,
 #opaccredits a {
     background: var(--cel-primary);
+    color: var(--cel-on-primary);
+}
+
+#opacheader :is(h1, h2, h3, h4, h5, h6),
+#opacheader a:not(.btn) {
     color: var(--cel-on-primary);
 }
 

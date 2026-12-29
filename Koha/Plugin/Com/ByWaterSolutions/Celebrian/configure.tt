@@ -404,7 +404,6 @@
                             <li>
                                 <label for="text_size">Text size:</label>
                                 <input type="number" id="text_size" name="text_size" value="[% fields.text_size.value | html %]" min="[% fields.text_size.min | html %]" max="[% fields.text_size.max | html %]" step="1" /> %
-                                <div class="hint">Relative to the reader's own browser setting, so their preference still counts.</div>
                             </li>
                         </ol>
                     </fieldset>
